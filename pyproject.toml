@@ -1,7 +1,7 @@
 [project]
 name = "dice-dsl"
 version = "0.1.0"
-description = "Add your description here"
+description = "A hand-written dice-rolling language with a roll command"
 readme = "README.md"
 authors = [
     { name = "Marc", email = "gileadslostson@gmail.com" }

@@ -1,6 +1,6 @@
 import pytest
 
-from dice_dsl.ast import BinaryOp, Negate, Number
+from dice_dsl.ast import BinaryOp, Dice, Negate, Number
 from dice_dsl.parser import parse
 from dice_dsl.tokens import DiceSyntaxError
 
@@ -35,3 +35,19 @@ def test_stray_closing_parenthesis_raises_at_its_position():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse("1 + 2)")
     assert excinfo.value.pos == 5
+
+
+def test_dice_term_parses_to_a_dice_node():
+    assert parse("3d6") == Dice(3, 6)
+
+
+def test_zero_dice_is_rejected_at_the_count():
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse("0d6")
+    assert excinfo.value.pos == 0
+
+
+def test_zero_sides_is_rejected_at_the_sides():
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse("2d0")
+    assert excinfo.value.pos == 2

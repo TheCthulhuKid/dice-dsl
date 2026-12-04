@@ -3,6 +3,7 @@ from enum import Enum
 
 
 class DiceSyntaxError(Exception):
+    message: str
     pos: int
 
     def __init__(self, message: str, pos: int) -> None:
@@ -27,7 +28,7 @@ class TokenKind(Enum):
 
 
 #  The order is important. Longest to shortest so that `dl` isn't missed due to `d`
-FIXED_TOKENS = {
+FIXED_TOKENS: dict[str, TokenKind] = {
     "kh": TokenKind.KEEP_HIGH,
     "kl": TokenKind.KEEP_LOW,
     "dh": TokenKind.DROP_HIGH,

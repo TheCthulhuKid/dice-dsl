@@ -11,6 +11,7 @@ from dice_dsl.tokens import DiceSyntaxError
 
 
 def format_error(source: str, error: DiceSyntaxError) -> str:
+    """Return the expression, a caret under the position of the error, and the message, on three lines."""
     return f"{source}\n{' ' * error.pos}^\n{error.message}"
 
 
@@ -22,7 +23,11 @@ def _format_die(die: Die) -> str:
 
 
 def format_result(result: Result, outcome: Outcome | None = None) -> str:
-    lines = []
+    """Return one line per dice term, the total, and the outcome when one is given.
+
+    A dropped die is shown as `(2)` and an exploded die as `6!`.
+    """
+    lines: list[str] = []
     for roll in result.rolls:
         lines.append(f"{to_text(roll.dice)}: {' '.join(_format_die(die) for die in roll.rolled)}")
     lines.append(f"Total: {result.total}")
@@ -59,6 +64,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run the `roll` command and return its exit code: 0 for a roll, 2 for a mistyped expression.
+
+    Reads the command line when `argv` is None. Bad options exit with 2 through `argparse`.
+    """
     arg_parser = _build_parser()
     args = arg_parser.parse_args(argv)
     source = args.expression

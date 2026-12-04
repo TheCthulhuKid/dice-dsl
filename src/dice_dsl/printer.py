@@ -13,6 +13,10 @@ def _wrapped(node: Expr, needs_brackets: bool) -> str:
 
 
 def to_text(expr: Expr) -> str:
+    """Return the standard spelling of the tree, which `parse` turns back into the same tree.
+
+    Brackets appear only where leaving them out would change the tree.
+    """
     match expr:
         case Number(value):
             return str(value)

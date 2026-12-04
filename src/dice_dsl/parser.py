@@ -1,7 +1,12 @@
 from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 from dice_dsl.tokens import DiceSyntaxError, Token, TokenKind, tokenize
 
-SELECTORS = [TokenKind.DROP_HIGH, TokenKind.DROP_LOW, TokenKind.KEEP_HIGH, TokenKind.KEEP_LOW]
+SELECTORS: list[TokenKind] = [
+    TokenKind.DROP_HIGH,
+    TokenKind.DROP_LOW,
+    TokenKind.KEEP_HIGH,
+    TokenKind.KEEP_LOW,
+]
 
 
 class _Parser:

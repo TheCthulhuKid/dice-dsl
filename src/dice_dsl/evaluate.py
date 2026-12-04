@@ -1,17 +1,18 @@
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from operator import add, mul, sub
 from typing import Protocol
 
 from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 
-OPERATIONS = {
+OPERATIONS: dict[str, Callable[[int, int], int]] = {
     "+": add,
     "-": sub,
     "*": mul,
 }
 MAX_EXPLOSIONS = 100
 # (drop from high, to keep)
-SELECTORS = {
+SELECTORS: dict[str, tuple[bool, bool]] = {
     "kh": (False, True),
     "kl": (True, True),
     "dh": (True, False),
@@ -43,7 +44,7 @@ class Result:
 
 
 def _roll_one(sides: int, explode: bool, rng: Rng) -> list[Die]:
-    dice = []
+    dice: list[Die] = []
     while True:
         value = rng.randint(1, sides)
         explodes = explode and value == sides and len(dice) < MAX_EXPLOSIONS
@@ -63,6 +64,11 @@ def _mark_dropped(rolled: list[Die], select: Select | None) -> list[Die]:
 
 
 def evaluate(expr: Expr, rng: Rng) -> Result:
+    """Roll the tree and return its total, with every die of each dice term in reading order.
+
+    All dice come from `rng`, so a seeded or scripted generator repeats the same result. The tree is
+    trusted to be one `parse` could build: a hand-built `Dice(0, 6)` is not rejected.
+    """
     match expr:
         case Number(value):
             return Result(total=value, rolls=())

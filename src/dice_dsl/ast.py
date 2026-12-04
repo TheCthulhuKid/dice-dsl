@@ -19,4 +19,10 @@ class BinaryOp:
     right: Expr
 
 
-type Expr = Number | Negate | BinaryOp
+@dataclass(frozen=True)
+class Dice:
+    count: int
+    sides: int
+
+
+type Expr = Number | Negate | BinaryOp | Dice

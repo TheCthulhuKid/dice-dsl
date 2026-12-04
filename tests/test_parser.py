@@ -45,6 +45,8 @@ def test_zero_dice_is_rejected_at_the_count():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse("0d6")
     assert excinfo.value.pos == 0
+    with pytest.raises(DiceSyntaxError):
+        parse("00d6")
 
 
 def test_zero_sides_is_rejected_at_the_sides():

@@ -33,3 +33,11 @@ def test_arithmetic_without_dice_has_no_rolls():
     tree = BinaryOp("*", Negate(BinaryOp("-", Number(2), Number(5))), Number(4))
 
     assert evaluate(tree, ScriptedRng()) == Result(total=12, rolls=())
+
+
+def test_rolls_are_kept_in_reading_order():
+    tree = BinaryOp("+", Dice(2, 6), Dice(1, 4))
+
+    result = evaluate(tree, ScriptedRng(3, 5, 2))
+
+    assert result.rolls == (DiceRoll(Dice(2, 6), (3, 5)), DiceRoll(Dice(1, 4), (2,)))

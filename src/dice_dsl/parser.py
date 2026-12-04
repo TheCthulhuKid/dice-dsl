@@ -1,4 +1,4 @@
-from dice_dsl.ast import BinaryOp, Expr, Negate, Number
+from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number
 from dice_dsl.tokens import DiceSyntaxError, Token, TokenKind, tokenize
 
 
@@ -8,8 +8,8 @@ class _Parser:
         self._tokens = tokenize(source)
         self._end = len(source)
 
-    def error(self, message: str) -> DiceSyntaxError:
-        current = self.peek()
+    def error(self, message: str, token: Token | None = None) -> DiceSyntaxError:
+        current = token or self.peek()
         return DiceSyntaxError(message, current.pos if current is not None else self._end)
 
     def peek(self) -> Token | None:
@@ -48,16 +48,37 @@ class _Parser:
             return Negate(self.unary())
         return self.primary()
 
+    def group(self) -> Expr:
+        self.advance()
+        inside = self.expr()
+        if not self.at(TokenKind.RPAREN):
+            raise self.error("Expected a closing ')'")
+        self.advance()
+        return inside
+
+    def dice(self, count_token: Token) -> Dice:
+        count = self.positive(count_token)
+        self.advance()
+        if not self.at(TokenKind.NUMBER):
+            raise self.error("Expected a number after 'd'")
+        sides = self.positive(self.advance())
+        return Dice(count, sides)
+
+    def positive(self, token: Token) -> int:
+        num = int(token.text)
+        if num == 0:
+            raise self.error("Dice numbers must be at least 1", token)
+        return num
+
     def primary(self) -> Expr:
         if self.at(TokenKind.NUMBER):
-            return Number(value=int(self.advance().text))
+            num = self.advance()
+            if self.at(TokenKind.DICE):
+                return self.dice(num)
+            return Number(int(num.text))
+
         if self.at(TokenKind.LPAREN):
-            self.advance()
-            inside = self.expr()
-            if not self.at(TokenKind.RPAREN):
-                raise self.error("Expected a closing ')'")
-            self.advance()
-            return inside
+            return self.group()
         raise self.error("Expected a number or '('")
 
 

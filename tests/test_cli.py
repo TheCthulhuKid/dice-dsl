@@ -47,3 +47,15 @@ def test_bad_expression_prints_to_stderr_and_exits_with_2(capsys):
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err.startswith("4d6dl1!\n      ^\n")
+
+
+def test_thresholds_option_prints_the_outcome_after_the_total(capsys):
+    assert main(["4 * 3", "--thresholds", "10", "15"]) == 0
+
+    assert capsys.readouterr().out == "Total: 12\nOutcome: partial\n"
+
+
+def test_roll_without_thresholds_prints_no_outcome(capsys):
+    main(["4 * 3"])
+
+    assert capsys.readouterr().out == "Total: 12\n"

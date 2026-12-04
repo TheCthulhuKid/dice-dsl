@@ -24,6 +24,17 @@ uv run roll "4d6dl1 + 2"
 uv run roll "4d6dl1 + 2" --seed 7
 ```
 
+`--thresholds` takes two whole numbers and names the total as an outcome, as in Powered by the
+Apocalypse (PbtA) games. A total below the first number is a fail, from the first number it is a
+partial, and from the second number it is a success. The second number must be higher than the first.
+
+```console
+$ roll "2d10 + 2" --thresholds 10 15 --seed 7
+2d10: 6 3
+Total: 11
+Outcome: partial
+```
+
 ### Quoting the expression
 
 Put the expression in quotes so the shell passes it on as one piece.
@@ -84,7 +95,8 @@ Total: 23
 ## Errors
 
 A mistyped expression is printed back with a caret under the problem and a message saying what
-was expected. The message goes to standard error and the exit code is 2.
+was expected. The message goes to standard error and the exit code is 2. A bad option, such as
+thresholds in the wrong order, also exits with 2.
 
 ```console
 $ roll '4d6dl1!'
@@ -110,4 +122,5 @@ The code is in `src/dice_dsl/`:
 | `ast.py` | The tree nodes: numbers, arithmetic and dice terms. |
 | `parser.py` | Builds the tree from the tokens and reports syntax errors with a position. |
 | `evaluate.py` | Rolls a tree with a random generator that is passed in. |
+| `thresholds.py` | Names a total as fail, partial or success. |
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |

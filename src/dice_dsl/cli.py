@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 from dice_dsl.evaluate import Die, Result, evaluate
 from dice_dsl.parser import parse
+from dice_dsl.thresholds import Outcome, outcome_for
 from dice_dsl.tokens import DiceSyntaxError
 
 
@@ -13,23 +14,25 @@ def format_error(source: str, error: DiceSyntaxError) -> str:
 
 
 def _format_die(die: Die) -> str:
-    val = f"{die.value}{'!' if die.exploded else ''}"
+    text = f"{die.value}{'!' if die.exploded else ''}"
     if die.dropped:
-        val = f"({val})"
-    return val
+        text = f"({text})"
+    return text
 
 
-def format_result(result: Result) -> str:
+def format_result(result: Result, outcome: Outcome | None = None) -> str:
     lines = []
     for roll in result.rolls:
         lines.append(
             f"{roll.dice.count}d{roll.dice.sides}: {' '.join(_format_die(die) for die in roll.rolled)}"
         )
     lines.append(f"Total: {result.total}")
+    if outcome is not None:
+        lines.append(f"Outcome: {outcome}")
     return "\n".join(lines)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _build_parser() -> argparse.ArgumentParser:
     arg_parser = argparse.ArgumentParser(
         prog="roll",
         description="Roll dice written in dice notation, for example '4d6dl1 + 2'.",
@@ -43,16 +46,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         "Use + - * and brackets as usual.",
     )
     arg_parser.add_argument(
-        "--seed", type=int, required=False, help="A whole number that makes the same dice come up every time."
+        "--thresholds",
+        nargs=2,
+        type=int,
+        metavar=("PARTIAL", "SUCCESS"),
+        help="Provide thresholds for success like for PbtA games. "
+        "Two whole numbers: the partial threshold and success",
     )
+    arg_parser.add_argument(
+        "--seed", type=int, help="A whole number that makes the same dice come up every time."
+    )
+    return arg_parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arg_parser = _build_parser()
     args = arg_parser.parse_args(argv)
     source = args.expression
+    thresholds = args.thresholds
+    if thresholds is not None:
+        partial, success = thresholds
+        if success <= partial:
+            arg_parser.error("The success threshold must be higher than the partial")
     try:
         tree = parse(source)
     except DiceSyntaxError as error:
         print(format_error(source, error), file=sys.stderr)
         return 2
-
     result = evaluate(tree, random.Random(args.seed))
-    print(format_result(result))
+    outcome = None
+    if thresholds is not None:
+        outcome = outcome_for(result.total, *thresholds)
+    print(format_result(result, outcome))
     return 0

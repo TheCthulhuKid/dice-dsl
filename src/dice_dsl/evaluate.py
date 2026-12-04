@@ -59,9 +59,7 @@ def _mark_dropped(rolled: list[Die], select: Select | None) -> list[Die]:
     how_many = len(rolled) - select.count if is_keep else select.count
     order = sorted(range(len(rolled)), key=lambda i: rolled[i].value, reverse=from_high)
     to_drop = set(order[:how_many])
-    return [
-        replace(die, dropped=True) if index in to_drop else die for index, die in enumerate(rolled)
-    ]
+    return [replace(die, dropped=True) if index in to_drop else die for index, die in enumerate(rolled)]
 
 
 def evaluate(expr: Expr, rng: Rng) -> Result:
@@ -77,9 +75,7 @@ def evaluate(expr: Expr, rng: Rng) -> Result:
             total = OPERATIONS[op](l_result.total, r_result.total)
             return Result(total=total, rolls=(*l_result.rolls, *r_result.rolls))
         case Dice(count, sides, explode, select):
-            roll_values = _mark_dropped(
-                [*_roll_one(sides, explode, rng) for _ in range(count)], select
-            )
+            roll_values = _mark_dropped([*_roll_one(sides, explode, rng) for _ in range(count)], select)
             return Result(
                 total=sum(die.value for die in roll_values if not die.dropped),
                 rolls=(DiceRoll(dice=expr, rolled=tuple(roll_values)),),

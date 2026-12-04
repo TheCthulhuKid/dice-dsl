@@ -65,11 +65,11 @@ class _Parser:
         return inside
 
     def dice(self, count_token: Token) -> Dice:
-        count = self.at_least(count_token)
+        count = self.at_least(count_token, minimum=1, what="The number of dice")
         self.advance()
         if not self.at(TokenKind.NUMBER):
-            raise self.error("Expected a number after 'd'")
-        sides = self.at_least(self.advance(), minimum=2)
+            raise self.error("Expected a number of sides after 'd', as in 2d6")
+        sides = self.at_least(self.advance(), minimum=2, what="The number of sides")
         explode = self.accept(TokenKind.EXPLODE)
         select = self.selector(count)
         return Dice(count=count, sides=sides, explode=explode, select=select)
@@ -79,20 +79,17 @@ class _Parser:
             return None
         select_token = self.advance()
         if not self.at(TokenKind.NUMBER):
-            raise self.error("Expected a number following a selector")
+            raise self.error(f"Expected a number after '{select_token.text}', as in 2d20{select_token.text}1")
         count_token = self.advance()
-        count = self.at_least(count_token)
+        count = self.at_least(token=count_token, minimum=1, what="The number to keep or drop")
         if count > dice_count:
-            raise self.error(
-                "The number of kept or dropped dice must be more than the number of dice rolled",
-                count_token,
-            )
+            raise self.error("Cannot keep or drop more dice than are rolled", count_token)
         return Select(kind=select_token.text.lower(), count=count)
 
-    def at_least(self, token: Token, minimum: int = 1) -> int:
+    def at_least(self, token: Token, minimum: int, what: str) -> int:
         num = int(token.text)
         if num < minimum:
-            raise self.error(f"Dice numbers must be at least {minimum}", token)
+            raise self.error(f"{what} must be at least {minimum}", token)
         return num
 
     def primary(self) -> Expr:
@@ -117,5 +114,8 @@ def parse(source: str) -> Expr:
     tree = parser.expr()
     extra = parser.peek()
     if extra is not None:
-        raise parser.error(f"Unexpected '{extra.text}' token found")
+        message = f"Unexpected '{extra.text}'"
+        if extra.kind == TokenKind.EXPLODE:
+            message = "'!' goes once, straight after the sides, as in 4d6!dl1"
+        raise parser.error(message)
     return tree

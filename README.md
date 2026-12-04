@@ -1,0 +1,113 @@
+# dice-dsl
+
+A small dice-rolling language with a `roll` command. It is written by hand as a learning project:
+a tokenizer, a recursive descent parser and an evaluator, with no parsing library.
+
+```console
+$ roll "4d6dl1 + 2"
+4d6: 3 (2) 4 6
+Total: 15
+```
+
+## Running it
+
+The project uses [uv](https://docs.astral.sh/uv/) and Python 3.15.
+
+```sh
+uv sync
+uv run roll "4d6dl1 + 2"
+```
+
+`--seed` takes a whole number and makes the same dice come up every time:
+
+```sh
+uv run roll "4d6dl1 + 2" --seed 7
+```
+
+### Quoting the expression
+
+Put the expression in quotes so the shell passes it on as one piece.
+
+- **Use single quotes when the expression contains `!`.** In bash, `!` inside double quotes starts
+  history expansion, and the command fails with `event not found` before `roll` ever runs.
+
+  ```sh
+  uv run roll '4d6!dl1'
+  ```
+
+- **Put `--` first when the expression starts with `-(`.** Otherwise it is taken for an option.
+
+  ```sh
+  uv run roll -- '-(2d6)'
+  ```
+
+## Syntax
+
+Letters can be upper or lower case, and spaces are allowed anywhere between the parts, so
+`4D6 DL 1` means the same as `4d6dl1`.
+
+| You write | Meaning |
+|---|---|
+| `3d6` | Roll 3 dice with 6 sides and add them up. The number of dice must be written: `1d6`, not `d6`. |
+| `3d6!` | Exploding dice: a die that shows its maximum rolls one more die, which can explode too. |
+| `2d20kh1` | Keep the highest 1 die. |
+| `2d20kl1` | Keep the lowest 1 die. |
+| `4d6dh1` | Drop the highest 1 die. |
+| `4d6dl1` | Drop the lowest 1 die. |
+| `4d6!dl1` | Explode first, then drop. The `!` always comes straight after the sides. |
+| `+`, `-`, `*` | Arithmetic, with `*` before `+` and `-`. |
+| `( )` | Brackets, as in `(2d10 + 3) * 2`. |
+| `-2d6` | A minus in front negates what follows. |
+
+The limits:
+
+- A roll has at least 1 die, and a die has at least 2 sides.
+- A dice term takes one keep or drop, and its number is at least 1 and no more than the number of
+  dice written.
+- One die can cause at most 100 extra dice by exploding.
+- There is no division.
+
+## Reading the output
+
+Each dice term gets a line with every die in the order it was rolled, followed by the total.
+
+```console
+$ roll '6d6!' --seed 2
+6d6: 1 1 1 3 2 6! 6! 3
+Total: 23
+```
+
+- **`(2)`** is a die that was dropped. It does not count towards the total.
+- **`6!`** is a die that exploded. The die after it is the extra one it caused.
+- The label shows only the number of dice and sides, so `4d6!dl1` is labelled `4d6`.
+
+## Errors
+
+A mistyped expression is printed back with a caret under the problem and a message saying what
+was expected. The message goes to standard error and the exit code is 2.
+
+```console
+$ roll '4d6dl1!'
+4d6dl1!
+      ^
+'!' goes once, straight after the sides, as in 4d6!dl1
+```
+
+## Development
+
+```sh
+uv sync --locked --group dev
+.venv/bin/python -m pytest
+.venv/bin/python -m ruff check .
+.venv/bin/python -m ruff format --check .
+```
+
+The code is in `src/dice_dsl/`:
+
+| Module | Job |
+|---|---|
+| `tokens.py` | Turns the text into tokens, each with its position. |
+| `ast.py` | The tree nodes: numbers, arithmetic and dice terms. |
+| `parser.py` | Builds the tree from the tokens and reports syntax errors with a position. |
+| `evaluate.py` | Rolls a tree with a random generator that is passed in. |
+| `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |

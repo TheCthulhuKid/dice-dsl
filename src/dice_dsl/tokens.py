@@ -8,6 +8,7 @@ class DiceSyntaxError(Exception):
     def __init__(self, message: str, pos: int) -> None:
         super().__init__(message)
         self.pos = pos
+        self.message = message
 
 
 class TokenKind(Enum):
@@ -75,6 +76,6 @@ def tokenize(source: str) -> list[Token]:
                 index += len(word)
                 break
         else:
-            raise DiceSyntaxError(f"The tokenizer met an unknown character: {ch}", index)
+            raise DiceSyntaxError(f"Unknown character: {ch}", index)
 
     return tokens

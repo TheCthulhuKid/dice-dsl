@@ -5,6 +5,7 @@ from collections.abc import Sequence
 
 from dice_dsl.evaluate import Die, Result, evaluate
 from dice_dsl.parser import parse
+from dice_dsl.printer import to_text
 from dice_dsl.thresholds import Outcome, outcome_for
 from dice_dsl.tokens import DiceSyntaxError
 
@@ -23,9 +24,7 @@ def _format_die(die: Die) -> str:
 def format_result(result: Result, outcome: Outcome | None = None) -> str:
     lines = []
     for roll in result.rolls:
-        lines.append(
-            f"{roll.dice.count}d{roll.dice.sides}: {' '.join(_format_die(die) for die in roll.rolled)}"
-        )
+        lines.append(f"{to_text(roll.dice)}: {' '.join(_format_die(die) for die in roll.rolled)}")
     lines.append(f"Total: {result.total}")
     if outcome is not None:
         lines.append(f"Outcome: {outcome}")

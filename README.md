@@ -5,7 +5,7 @@ a tokenizer, a recursive descent parser and an evaluator, with no parsing librar
 
 ```console
 $ roll "4d6dl1 + 2"
-4d6: 3 (2) 4 6
+4d6dl1: 3 (2) 4 6
 Total: 15
 ```
 
@@ -78,19 +78,26 @@ The limits:
 - One die can cause at most 100 extra dice by exploding.
 - There is no division.
 
+### The standard spelling
+
+Every expression has one standard spelling: lower case, no spaces inside a dice term, one space each
+side of `+`, `-` and `*`, and brackets only where they change the meaning. `4D6 dl 1+2` and
+`4d6dl1 + 2` are the same expression, and `(2 * 3) + 1` is `2 * 3 + 1`.
+
 ## Reading the output
 
 Each dice term gets a line with every die in the order it was rolled, followed by the total.
 
 ```console
 $ roll '6d6!' --seed 2
-6d6: 1 1 1 3 2 6! 6! 3
+6d6!: 1 1 1 3 2 6! 6! 3
 Total: 23
 ```
 
 - **`(2)`** is a die that was dropped. It does not count towards the total.
 - **`6!`** is a die that exploded. The die after it is the extra one it caused.
-- The label shows only the number of dice and sides, so `4d6!dl1` is labelled `4d6`.
+- The label at the start of the line is the dice term in its standard spelling, so `4D6 ! DL 1` is
+  labelled `4d6!dl1`.
 
 ## Errors
 
@@ -122,5 +129,6 @@ The code is in `src/dice_dsl/`:
 | `ast.py` | The tree nodes: numbers, arithmetic and dice terms. |
 | `parser.py` | Builds the tree from the tokens and reports syntax errors with a position. |
 | `evaluate.py` | Rolls a tree with a random generator that is passed in. |
+| `printer.py` | Turns a tree back into its standard spelling. |
 | `thresholds.py` | Names a total as fail, partial or success. |
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |

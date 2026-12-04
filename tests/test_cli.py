@@ -28,7 +28,7 @@ def test_dropped_and_exploded_dice_are_marked():
 
     result = Result(total=10, rolls=(DiceRoll(dice, rolled),))
 
-    assert format_result(result) == "2d6: 6! (1) 4\nTotal: 10"
+    assert format_result(result) == "2d6!dl1: 6! (1) 4\nTotal: 10"
 
 
 def test_same_seed_gives_the_same_output(capsys):

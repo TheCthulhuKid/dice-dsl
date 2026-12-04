@@ -23,6 +23,14 @@ class BinaryOp:
 class Dice:
     count: int
     sides: int
+    explode: bool = False
+    select: Select | None = None
+
+
+@dataclass(frozen=True)
+class Select:
+    kind: Literal["kh", "kl", "dh", "dl"]
+    count: int
 
 
 type Expr = Number | Negate | BinaryOp | Dice

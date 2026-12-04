@@ -1,13 +1,21 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from operator import add, mul, sub
 from typing import Protocol
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number
+from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 
 OPERATIONS = {
     "+": add,
     "-": sub,
     "*": mul,
+}
+MAX_EXPLOSIONS = 100
+# (drop from high, to keep)
+SELECTORS = {
+    "kh": (False, True),
+    "kl": (True, True),
+    "dh": (True, False),
+    "dl": (False, False),
 }
 
 
@@ -16,15 +24,44 @@ class Rng(Protocol):
 
 
 @dataclass(frozen=True)
+class Die:
+    value: int
+    dropped: bool = False
+    exploded: bool = False
+
+
+@dataclass(frozen=True)
 class DiceRoll:
     dice: Dice
-    values: tuple[int, ...]
+    rolled: tuple[Die, ...]
 
 
 @dataclass(frozen=True)
 class Result:
     total: int
     rolls: tuple[DiceRoll, ...]
+
+
+def _roll_one(sides: int, explode: bool, rng: Rng) -> list[Die]:
+    dice = []
+    while True:
+        value = rng.randint(1, sides)
+        explodes = explode and value == sides and len(dice) < MAX_EXPLOSIONS
+        dice.append(Die(value=value, exploded=explodes))
+        if not explodes:
+            return dice
+
+
+def _mark_dropped(rolled: list[Die], select: Select | None) -> list[Die]:
+    if select is None:
+        return rolled
+    from_high, is_keep = SELECTORS[select.kind]
+    how_many = len(rolled) - select.count if is_keep else select.count
+    order = sorted(range(len(rolled)), key=lambda i: rolled[i].value, reverse=from_high)
+    to_drop = set(order[:how_many])
+    return [
+        replace(die, dropped=True) if index in to_drop else die for index, die in enumerate(rolled)
+    ]
 
 
 def evaluate(expr: Expr, rng: Rng) -> Result:
@@ -39,8 +76,13 @@ def evaluate(expr: Expr, rng: Rng) -> Result:
             r_result = evaluate(right, rng)
             total = OPERATIONS[op](l_result.total, r_result.total)
             return Result(total=total, rolls=(*l_result.rolls, *r_result.rolls))
-        case Dice(count, sides):
-            roll_values = tuple(rng.randint(1, sides) for _ in range(count))
-            return Result(total=sum(roll_values), rolls=(DiceRoll(dice=expr, values=roll_values),))
+        case Dice(count, sides, explode, select):
+            roll_values = _mark_dropped(
+                [*_roll_one(sides, explode, rng) for _ in range(count)], select
+            )
+            return Result(
+                total=sum(die.value for die in roll_values if not die.dropped),
+                rolls=(DiceRoll(dice=expr, rolled=tuple(roll_values)),),
+            )
         case _:
             raise ValueError("Unknown expression")

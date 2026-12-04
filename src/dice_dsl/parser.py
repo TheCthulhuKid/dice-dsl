@@ -1,5 +1,7 @@
-from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number
+from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 from dice_dsl.tokens import DiceSyntaxError, Token, TokenKind, tokenize
+
+SELECTORS = [TokenKind.DROP_HIGH, TokenKind.DROP_LOW, TokenKind.KEEP_HIGH, TokenKind.KEEP_LOW]
 
 
 class _Parser:
@@ -25,6 +27,12 @@ class _Parser:
     def at(self, *kinds: TokenKind) -> bool:
         token = self.peek()
         return token is not None and token.kind in kinds
+
+    def accept(self, kind: TokenKind) -> bool:
+        if self.at(kind):
+            self.advance()
+            return True
+        return False
 
     def expr(self) -> Expr:
         left = self.term()
@@ -57,17 +65,34 @@ class _Parser:
         return inside
 
     def dice(self, count_token: Token) -> Dice:
-        count = self.positive(count_token)
+        count = self.at_least(count_token)
         self.advance()
         if not self.at(TokenKind.NUMBER):
             raise self.error("Expected a number after 'd'")
-        sides = self.positive(self.advance())
-        return Dice(count, sides)
+        sides = self.at_least(self.advance(), minimum=2)
+        explode = self.accept(TokenKind.EXPLODE)
+        select = self.selector(count)
+        return Dice(count=count, sides=sides, explode=explode, select=select)
 
-    def positive(self, token: Token) -> int:
+    def selector(self, dice_count: int) -> Select | None:
+        if not self.at(*SELECTORS):
+            return None
+        select_token = self.advance()
+        if not self.at(TokenKind.NUMBER):
+            raise self.error("Expected a number following a selector")
+        count_token = self.advance()
+        count = self.at_least(count_token)
+        if count > dice_count:
+            raise self.error(
+                "The number of kept or dropped dice must be more than the number of dice rolled",
+                count_token,
+            )
+        return Select(kind=select_token.text.lower(), count=count)
+
+    def at_least(self, token: Token, minimum: int = 1) -> int:
         num = int(token.text)
-        if num == 0:
-            raise self.error("Dice numbers must be at least 1", token)
+        if num < minimum:
+            raise self.error(f"Dice numbers must be at least {minimum}", token)
         return num
 
     def primary(self) -> Expr:

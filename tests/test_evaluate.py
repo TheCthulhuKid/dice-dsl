@@ -1,5 +1,5 @@
-from dice_dsl.ast import BinaryOp, Dice, Negate, Number
-from dice_dsl.evaluate import DiceRoll, Result, evaluate
+from dice_dsl.ast import BinaryOp, Dice, Negate, Number, Select
+from dice_dsl.evaluate import MAX_EXPLOSIONS, DiceRoll, Die, Result, evaluate
 
 
 class ScriptedRng:
@@ -19,7 +19,7 @@ def test_three_d6_rolls_exactly_three_dice_and_sums_them():
 
     result = evaluate(Dice(3, 6), rng)
 
-    assert result == Result(total=11, rolls=(DiceRoll(Dice(3, 6), (4, 2, 5)),))
+    assert result == Result(total=11, rolls=(DiceRoll(Dice(3, 6), (Die(4), Die(2), Die(5))),))
     assert rng.asked == [(1, 6), (1, 6), (1, 6)]
 
 
@@ -40,4 +40,65 @@ def test_rolls_are_kept_in_reading_order():
 
     result = evaluate(tree, ScriptedRng(3, 5, 2))
 
-    assert result.rolls == (DiceRoll(Dice(2, 6), (3, 5)), DiceRoll(Dice(1, 4), (2,)))
+    assert result.rolls == (
+        DiceRoll(Dice(2, 6), (Die(3), Die(5))),
+        DiceRoll(Dice(1, 4), (Die(2),)),
+    )
+
+
+def test_keep_highest_drops_the_rest():
+    result = evaluate(Dice(2, 20, select=Select("kh", 1)), ScriptedRng(7, 15))
+
+    assert result.rolls[0].rolled == (Die(7, dropped=True), Die(15))
+    assert result.total == 15
+
+
+def test_keep_lowest_drops_the_rest():
+    result = evaluate(Dice(2, 20, select=Select("kl", 1)), ScriptedRng(7, 15))
+
+    assert result.rolls[0].rolled == (Die(7), Die(15, dropped=True))
+    assert result.total == 7
+
+
+def test_drop_highest_marks_the_die_it_dropped():
+    result = evaluate(Dice(4, 6, select=Select("dh", 1)), ScriptedRng(3, 6, 2, 5))
+
+    assert result.rolls[0].rolled == (Die(3), Die(6, dropped=True), Die(2), Die(5))
+    assert result.total == 10
+
+
+def test_drop_lowest_marks_the_die_it_dropped():
+    result = evaluate(Dice(4, 6, select=Select("dl", 1)), ScriptedRng(3, 6, 2, 5))
+
+    assert result.rolls[0].rolled == (Die(3), Die(6), Die(2, dropped=True), Die(5))
+    assert result.total == 14
+
+
+def test_exploding_die_rolls_again_on_its_maximum():
+    result = evaluate(Dice(2, 6, explode=True), ScriptedRng(6, 3, 4))
+
+    assert result.rolls[0].rolled == (Die(6, exploded=True), Die(3), Die(4))
+    assert result.total == 13
+
+
+def test_explosions_stop_at_the_cap():
+    endless_sixes = ScriptedRng(*[6] * (MAX_EXPLOSIONS + 10))
+
+    result = evaluate(Dice(1, 6, explode=True), endless_sixes)
+
+    assert len(result.rolls[0].rolled) == 1 + MAX_EXPLOSIONS
+
+
+def test_explode_then_drop_lowest_work_together():
+    tree = Dice(4, 6, explode=True, select=Select("dl", 1))
+
+    result = evaluate(tree, ScriptedRng(6, 1, 3, 4, 5))
+
+    assert result.rolls[0].rolled == (
+        Die(6, exploded=True),
+        Die(1, dropped=True),
+        Die(3),
+        Die(4),
+        Die(5),
+    )
+    assert result.total == 18

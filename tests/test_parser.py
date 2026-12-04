@@ -1,6 +1,6 @@
 import pytest
 
-from dice_dsl.ast import BinaryOp, Dice, Negate, Number
+from dice_dsl.ast import BinaryOp, Dice, Negate, Number, Select
 from dice_dsl.parser import parse
 from dice_dsl.tokens import DiceSyntaxError
 
@@ -53,3 +53,25 @@ def test_zero_sides_is_rejected_at_the_sides():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse("2d0")
     assert excinfo.value.pos == 2
+
+
+def test_one_sided_die_is_rejected_at_the_sides():
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse("2d1")
+    assert excinfo.value.pos == 2
+
+
+def test_explode_and_drop_parse_onto_the_dice_node():
+    assert parse("4d6!dl1") == Dice(4, 6, explode=True, select=Select("dl", 1))
+
+
+def test_explode_after_a_selector_is_rejected():
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse("4d6dl1!")
+    assert excinfo.value.pos == 6
+
+
+def test_keeping_more_dice_than_rolled_is_rejected():
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse("2d6kh5")
+    assert excinfo.value.pos == 5

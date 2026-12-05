@@ -1,0 +1,35 @@
+# Keeping comments more than usual here to learn
+
+# `root` specifies the pattern
+# a dice expression, a number (including a bare 0), or a group
+root ::= expr
+
+# terms joined by " + " or " - " (parser: expr)
+expr ::= term ((" + " | " - ") term)*
+
+# unaries joined by " * " (parser: term)
+term ::= unary (" * " unary)*
+
+# an optional "-" signs in front of a primary (parser: unary)
+unary ::= "-" unary | primary
+
+# a dice term, a number, or a group (parser: primary)
+primary ::= dice | number | group
+
+# "(" expr ")" (parser: group)
+group ::= "(" expr ")"
+
+# count, "d", sides, optional "!", optional selector (parser: dice)
+dice ::= count "d" sides "!"? selector?
+
+# kh, kl, dh or dl, then a count. Warning: the grammar allows a count greater than the number of dice (parser: selector)
+selector ::= ("kh" | "kl" | "dh" | "dl") count
+
+# at least 1 used for a number of dice or non-zero numbers in general
+count ::= [1-9][0-9]*
+
+# at least 2
+sides ::= [2-9] | [1-9][0-9]+
+
+# a plain number, 0 allowed
+number ::= "0" | count

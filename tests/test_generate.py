@@ -1,7 +1,7 @@
 import random
 
 from dice_dsl.ast import BinaryOp, Dice, Expr, Number
-from dice_dsl.generate import MAX_COUNT, MAX_MODIFIER, SIDES, random_roll
+from dice_dsl.generate import COUNT_WEIGHTS, MAX_MODIFIER, SIDES, random_roll
 from dice_dsl.parser import parse
 from dice_dsl.printer import to_text
 
@@ -41,7 +41,7 @@ def test_generated_rolls_stay_inside_version_one():
         term = dice_of(roll)
         assert isinstance(term, Dice), to_text(roll)
         assert not term.explode, to_text(roll)
-        assert 1 <= term.count <= MAX_COUNT and term.sides in SIDES, to_text(roll)
+        assert 1 <= term.count <= len(COUNT_WEIGHTS) and term.sides in SIDES, to_text(roll)
         assert term.select is None or 1 <= term.select.count < term.count, to_text(roll)
         if isinstance(roll, BinaryOp):
             assert roll.op in ("+", "-"), to_text(roll)

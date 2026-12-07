@@ -132,6 +132,20 @@ Validation pairs: 2059
 - `--seed` (default 42) repeats the same files, `--pairs` (default 50000) is how many rolls are drawn
   before duplicates are removed, and `--out` (default `data`) is the folder.
 
+### The held-out set
+
+`heldout/look.jsonl` and `heldout/score.jsonl` hold 30 requests each, written by hand in wording
+`make-data` does not produce. They are what a model is measured against. Each line has the request,
+every notation accepted for it, and a category:
+
+```json
+{"request": "two d10, keep the best", "accepted": ["2d10kh1", "2d10dl1"], "category": "natural"}
+```
+
+- The categories are `natural`, `typed`, `game`, `typos` and `wordy`, six lines of each per file.
+- "Advantage" means one extra die and drop the lowest; "disadvantage" drops the highest.
+- `look.jsonl` may be read to see what a model gets wrong. `score.jsonl` is only scored.
+
 ## Development
 
 ```sh
@@ -154,4 +168,4 @@ The code is in `src/dice_dsl/`:
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
 | `generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `describe.py` | Says a roll in English, in one of several wordings. |
-| `dataset.py` | The `make-data` command: makes the pairs, splits them and writes the two files. |
+| `dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |

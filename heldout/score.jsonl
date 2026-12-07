@@ -1,0 +1,30 @@
+{"request": "Three eight-sided dice, keep the top two", "accepted": ["3d8kh2", "3d8dl1"], "category": "natural"}
+{"request": "Roll a handful of 6d6", "accepted": ["6d6"], "category": "natural"}
+{"request": "One d twenty plus five", "accepted": ["1d20 + 5"], "category": "natural"}
+{"request": "Two d4, throw away the highest", "accepted": ["2d4kl1", "2d4dh1"], "category": "natural"}
+{"request": "Toss a d8", "accepted":  ["1d8"], "category": "natural"}
+{"request": "Roll a pair of twelve-sided dice", "accepted": ["2d12"], "category": "natural"}
+{"request": "D12-1", "accepted":  ["1d12 - 1"], "category": "typed"}
+{"request": "6 d 6 kh 3", "accepted": ["6d6kh3", "6d6dl3"], "category": "typed"}
+{"request": "1D4+1", "accepted": ["1d4 + 1"], "category": "typed"}
+{"request": "4d8 DH1 -2", "accepted": ["4d8dh1 - 2", "4d8kl3 - 2"], "category": "typed"}
+{"request": "3D 20KL1", "accepted": ["3d20kl1", "3d20dh2"], "category": "typed"}
+{"request": "Two d10 KEEP HIGHEST 1 + 4", "accepted": ["2d10kh1 + 4", "2d10dl1 + 4"], "category": "typed"}
+{"request": "Throw 4 d 10 with advantage", "accepted": ["5d10dl1", "5d10kh4"], "category": "game"}
+{"request": "Roll a d20 with advantage plus 5", "accepted": ["2d20kh1 + 5", "2d20dl1 + 5"], "category": "game"}
+{"request": "Disadvantage on a d12", "accepted": ["2d12dh1", "2d12kl1"], "category": "game"}
+{"request": "Roll a d100 at disadvantage", "accepted": ["2d100dh1", "2d100kl1"], "category": "game"}
+{"request": "Give me a percentile roll, plus 10", "accepted": ["1d100 + 10"], "category": "game"}
+{"request": "A d10 at advantage, minus 2", "accepted": ["2d10kh1 - 2", "2d10dl1 - 2"], "category": "game"}
+{"request": "rool 4d6 drop teh lowest", "accepted": ["4d6dl1", "4d6kh3"], "category": "typos"}
+{"request": "2d12 pluss 3", "accepted": ["2d12 + 3"], "category": "typos"}
+{"request": "3d8 kepp lowest 1", "accepted": ["3d8kl1", "3d8dh2"], "category": "typos"}
+{"request": "rll 2d6 minsu 1", "accepted": ["2d6 - 1"], "category": "typos"}
+{"request": "roll 4f10", "accepted": ["4d10"], "category": "typos"}
+{"request": "rol3 5d12", "accepted": ["5d12"], "category": "typos"}
+{"request": "that's 2d10 plus 1, please", "accepted": ["2d10 + 1"], "category": "wordy"}
+{"request": "Roll Engage in Combat, so a d20, please", "accepted": ["1d20"], "category": "wordy"}
+{"request": "You see Markus' body swinging back and forth. Roll 2d10 + 3, thanks", "accepted": ["2d10 + 3"], "category": "wordy"}
+{"request": "I would like a d twelve plus 4 for me", "accepted": ["1d12 + 4"], "category": "wordy"}
+{"request": "Give me 3d6 drop the lowest and I will give you one thing", "accepted": ["3d6dl1", "3d6kh2"], "category": "wordy"}
+{"request": "that's 2d10 plus your fortitude of 1", "accepted": ["2d10 + 1"], "category": "wordy"}

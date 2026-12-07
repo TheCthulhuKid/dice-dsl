@@ -11,12 +11,55 @@ from dice_dsl.generate import random_roll
 from dice_dsl.printer import to_text
 
 VALIDATION_SHARE: float = 0.1
+CATEGORIES: tuple[str, ...] = ("natural", "typed", "game", "typos", "wordy")
+
+
+class HeldOutError(ValueError): ...
+
+
+@dataclass(frozen=True)
+class HeldOutLine:
+    request: str
+    accepted: tuple[str, ...]
+    category: str
 
 
 @dataclass(frozen=True)
 class Pair:
     text: str
     notation: str
+
+
+def load_held_out(file: TextIO) -> list[HeldOutLine]:
+    """Read one held-out line per JSON line, skipping blank lines.
+
+    Raise HeldOutError, naming the line number, for broken JSON, a missing field,
+    an unknown category or an invalid accepted list.
+    """
+    held_out = []
+    for index, line in enumerate(file.readlines(), start=1):
+        if not line.strip():
+            continue
+        held_out.append(_held_out_line(line, index))
+
+    return held_out
+
+
+def _held_out_line(line: str, index: int) -> HeldOutLine:
+    try:
+        hold_out = json.loads(line)
+    except json.JSONDecodeError as error:
+        raise HeldOutError(f"A JSON error on line {index}. Error: {error}") from error
+    accepted = hold_out.get("accepted")
+    if not isinstance(accepted, list) or not accepted:
+        raise HeldOutError(f"Error on line {index}. Accepted is not a valid list.")
+    category = hold_out.get("category")
+    if category not in CATEGORIES:
+        raise HeldOutError(f"Error on line {index}. Unknown category: {category}")
+    try:
+        return HeldOutLine(request=hold_out["request"], accepted=tuple(accepted), category=category)
+    except (KeyError, ValueError) as error:
+        raise HeldOutError(f"Error on line {index}. Error: {error}") from error
 
 
 def make_pairs(rng: random.Random, pair_count: int) -> list[Pair]:

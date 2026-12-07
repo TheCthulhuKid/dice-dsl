@@ -42,6 +42,14 @@ def test_a_line_without_a_category_raises():
             load_held_out(io.StringIO(json.dumps(line) + "\n"))
 
 
+def test_a_line_without_an_accepted_expression_raises():
+    # The second line forgot its brackets, which would otherwise load as one expression per letter.
+    for accepted in ([], "1d20"):
+        line = {"request": "d20", "accepted": accepted, "category": CATEGORIES[0]}
+        with pytest.raises(HeldOutError):
+            load_held_out(io.StringIO(json.dumps(line) + "\n"))
+
+
 def test_each_file_holds_thirty_lines():
     assert len(held_out("look.jsonl")) == 30
     assert len(held_out("score.jsonl")) == 30

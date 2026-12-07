@@ -112,6 +112,26 @@ $ roll '4d6dl1!'
 '!' goes once, straight after the sides, as in 4d6!dl1
 ```
 
+## Making training data
+
+`make-data` writes pairs of an English sentence and the notation it means, for training a model later.
+Each line of a file is one JSON object:
+
+```json
+{"text": "D 6, 4 of 'em throw the lowest away", "notation": "4d6dl1"}
+```
+
+```console
+$ uv run make-data
+Training pairs: 20236
+Validation pairs: 2059
+```
+
+- The files are `data/train.jsonl` and `data/validation.jsonl`. They are not committed.
+- About a tenth of the expressions go to validation, and no expression is in both files.
+- `--seed` (default 42) repeats the same files, `--pairs` (default 50000) is how many rolls are drawn
+  before duplicates are removed, and `--out` (default `data`) is the folder.
+
 ## Development
 
 ```sh
@@ -132,3 +152,6 @@ The code is in `src/dice_dsl/`:
 | `printer.py` | Turns a tree back into its standard spelling. |
 | `thresholds.py` | Names a total as fail, partial or success. |
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
+| `generate.py` | Makes random rolls, weighted towards the ones people make. |
+| `describe.py` | Says a roll in English, in one of several wordings. |
+| `dataset.py` | The `make-data` command: makes the pairs, splits them and writes the two files. |

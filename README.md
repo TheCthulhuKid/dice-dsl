@@ -145,6 +145,8 @@ every notation accepted for it, and a category:
 - The categories are `natural`, `typed`, `game`, `typos` and `wordy`, six lines of each per file.
 - "Advantage" means one extra die and drop the lowest; "disadvantage" drops the highest.
 - `look.jsonl` may be read to see what a model gets wrong. `score.jsonl` is only scored.
+- An answer is scored as a tree, not as text: `4D6 DL 1` matches `4d6dl1`. Two notations for the same
+  roll, such as `4d6dl1` and `4d6kh3`, are different trees, which is why a line lists every accepted one.
 
 ## Development
 
@@ -169,3 +171,4 @@ The code is in `src/dice_dsl/`:
 | `generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `describe.py` | Says a roll in English, in one of several wordings. |
 | `dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
+| `scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |

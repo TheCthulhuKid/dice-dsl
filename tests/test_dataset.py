@@ -1,0 +1,52 @@
+import io
+import json
+import random
+
+from dice_dsl.dataset import Pair, make_pairs, split_pairs, write_pairs
+from dice_dsl.parser import parse
+
+# Enough draws that the common rolls repeat, so removing duplicates has work to do.
+DRAWS = 2000
+
+
+def split(seed: int) -> tuple[list[Pair], list[Pair]]:
+    rng = random.Random(seed)
+    return split_pairs(make_pairs(rng, DRAWS), rng)
+
+
+def test_same_seed_gives_the_same_split():
+    assert split(seed=1) == split(seed=1)
+    assert split(seed=1) != split(seed=2)
+
+
+def test_no_notation_is_in_both_files():
+    training, validation = split(seed=3)
+
+    assert training and validation
+    assert not {pair.notation for pair in training} & {pair.notation for pair in validation}
+
+
+def test_every_notation_parses():
+    for pair in make_pairs(random.Random(4), DRAWS):
+        parse(pair.notation)
+
+
+def test_no_pair_is_written_twice():
+    pairs = make_pairs(random.Random(5), DRAWS)
+
+    assert len(pairs) == len(set(pairs))
+    assert len(pairs) < DRAWS
+
+
+def test_a_written_line_reads_back_as_its_pair():
+    file = io.StringIO()
+
+    write_pairs(
+        [Pair(text="Roll four d6", notation="4d6"), Pair(text="a d20 plus 2", notation="1d20 + 2")], file
+    )
+
+    lines = [json.loads(line) for line in file.getvalue().splitlines()]
+    assert lines == [
+        {"text": "Roll four d6", "notation": "4d6"},
+        {"text": "a d20 plus 2", "notation": "1d20 + 2"},
+    ]

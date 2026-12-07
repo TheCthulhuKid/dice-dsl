@@ -150,8 +150,10 @@ every notation accepted for it, and a category:
 
 ## Development
 
+The `model` group holds PyTorch, which only the model code under `ask/` needs. It is a large download.
+
 ```sh
-uv sync --locked --group dev
+uv sync --locked --group dev --group model
 .venv/bin/python -m pytest
 .venv/bin/python -m ruff check .
 .venv/bin/python -m ruff format --check .

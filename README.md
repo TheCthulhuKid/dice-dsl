@@ -158,7 +158,7 @@ uv sync --locked --group dev
 ```
 
 The code is in `src/dice_dsl/`, in one package per concern: `lang/` is the dice language, `corpus/` makes and
-scores the training data, and `cli.py` is the `roll` command.
+scores the training data, `ask/` is for the model, and `cli.py` is the `roll` command.
 
 | Module | Job |
 |---|---|
@@ -173,3 +173,4 @@ scores the training data, and `cli.py` is the `roll` command.
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
 | `corpus/dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
 | `corpus/scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |
+| `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |

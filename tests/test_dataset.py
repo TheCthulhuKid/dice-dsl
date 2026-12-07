@@ -1,6 +1,8 @@
 import io
 import json
 import random
+import subprocess
+import sys
 
 from dice_dsl.dataset import Pair, make_pairs, split_pairs, write_pairs
 from dice_dsl.parser import parse
@@ -17,6 +19,23 @@ def split(seed: int) -> tuple[list[Pair], list[Pair]]:
 def test_same_seed_gives_the_same_split():
     assert split(seed=1) == split(seed=1)
     assert split(seed=1) != split(seed=2)
+
+
+def test_same_seed_gives_the_same_pairs_in_a_new_process():
+    # String hashes change per process, so an order that comes from a set would differ here.
+    code = "import random; from dice_dsl.dataset import make_pairs; print(make_pairs(random.Random(1), 50))"
+    outputs = {
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={"PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2")
+    }
+
+    assert len(outputs) == 1
 
 
 def test_no_notation_is_in_both_files():

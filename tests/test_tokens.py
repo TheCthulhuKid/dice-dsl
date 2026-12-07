@@ -1,6 +1,6 @@
 import pytest
 
-from dice_dsl.tokens import DiceSyntaxError, Token, TokenKind, tokenize
+from dice_dsl.lang.tokens import DiceSyntaxError, Token, TokenKind, tokenize
 
 
 def kinds(source: str) -> list[TokenKind]:

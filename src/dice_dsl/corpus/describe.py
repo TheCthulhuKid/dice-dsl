@@ -1,6 +1,6 @@
 import random
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Number, Select
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
 
 # Accessed by index
 BASE_NUMBERS: tuple[str, ...] = (

@@ -1,8 +1,8 @@
 import pytest
 from grammar_checker import grammar_accepts
 
-from dice_dsl.parser import parse
-from dice_dsl.tokens import DiceSyntaxError
+from dice_dsl.lang.parser import parse
+from dice_dsl.lang.tokens import DiceSyntaxError
 
 # Standard spelling only, as the printer writes it: the grammar is not meant to take `4D6` or `4d6+2`.
 VALID = [

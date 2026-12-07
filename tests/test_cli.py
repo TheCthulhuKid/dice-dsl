@@ -1,7 +1,7 @@
-from dice_dsl.ast import Dice, Select
 from dice_dsl.cli import format_error, format_result, main
-from dice_dsl.evaluate import DiceRoll, Die, Result
-from dice_dsl.tokens import DiceSyntaxError
+from dice_dsl.lang.ast import Dice, Select
+from dice_dsl.lang.evaluate import DiceRoll, Die, Result
+from dice_dsl.lang.tokens import DiceSyntaxError
 
 
 def test_error_shows_a_caret_under_the_problem():

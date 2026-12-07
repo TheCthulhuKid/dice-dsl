@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from dice_dsl.dataset import CATEGORIES, HeldOutError, HeldOutLine, load_held_out, make_pairs
-from dice_dsl.parser import parse
+from dice_dsl.corpus.dataset import CATEGORIES, HeldOutError, HeldOutLine, load_held_out, make_pairs
+from dice_dsl.lang.parser import parse
 
 HELD_OUT = Path(__file__).parent.parent / "heldout"
 # As many draws as make-data makes by default, so the check sees what training sees.

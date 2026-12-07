@@ -1,5 +1,5 @@
-from dice_dsl.ast import BinaryOp, Dice, Negate, Number, Select
-from dice_dsl.evaluate import MAX_EXPLOSIONS, DiceRoll, Die, Result, evaluate
+from dice_dsl.lang.ast import BinaryOp, Dice, Negate, Number, Select
+from dice_dsl.lang.evaluate import MAX_EXPLOSIONS, DiceRoll, Die, Result, evaluate
 
 
 class ScriptedRng:

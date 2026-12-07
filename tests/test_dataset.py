@@ -4,8 +4,8 @@ import random
 import subprocess
 import sys
 
-from dice_dsl.dataset import VALIDATION_SHARE, Pair, make_pairs, split_pairs, write_pairs
-from dice_dsl.parser import parse
+from dice_dsl.corpus.dataset import VALIDATION_SHARE, Pair, make_pairs, split_pairs, write_pairs
+from dice_dsl.lang.parser import parse
 
 # Enough draws that the common rolls repeat, so removing duplicates has work to do.
 DRAWS = 2000
@@ -23,7 +23,10 @@ def test_same_seed_gives_the_same_split():
 
 def test_same_seed_gives_the_same_pairs_in_a_new_process():
     # String hashes change per process, so an order that comes from a set would differ here.
-    code = "import random; from dice_dsl.dataset import make_pairs; print(make_pairs(random.Random(1), 50))"
+    code = (
+        "import random; from dice_dsl.corpus.dataset import make_pairs; "
+        "print(make_pairs(random.Random(1), 50))"
+    )
     outputs = {
         subprocess.run(
             [sys.executable, "-c", code],

@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 from operator import add, mul, sub
 from typing import Protocol
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 
 OPERATIONS: dict[str, Callable[[int, int], int]] = {
     "+": add,

@@ -1,6 +1,6 @@
 import random
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Number, Select
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
 
 SIDES: tuple[int, ...] = (4, 6, 8, 10, 12, 20, 100)
 COUNT_WEIGHTS: tuple[int, ...] = (10, 10, 8, 8, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1)

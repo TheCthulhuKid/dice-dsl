@@ -3,9 +3,9 @@ import re
 
 import pytest
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Number, Select
-from dice_dsl.describe import UnsupportedRollError, describe, number_word
-from dice_dsl.generate import random_roll
+from dice_dsl.corpus.describe import UnsupportedRollError, describe, number_word
+from dice_dsl.corpus.generate import random_roll
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
 
 # 5d8dl2 - 3: uses every version 1 feature and has no special name such as "advantage".
 ROLL = BinaryOp("-", Dice(5, 8, select=Select("dl", 2)), Number(3))

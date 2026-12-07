@@ -6,9 +6,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TextIO
 
-from dice_dsl.describe import describe
-from dice_dsl.generate import random_roll
-from dice_dsl.printer import to_text
+from dice_dsl.corpus.describe import describe
+from dice_dsl.corpus.generate import random_roll
+from dice_dsl.lang.printer import to_text
 
 VALIDATION_SHARE: float = 0.1
 CATEGORIES: tuple[str, ...] = ("natural", "typed", "game", "typos", "wordy")

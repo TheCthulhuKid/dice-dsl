@@ -1,4 +1,4 @@
-from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Negate, Number
 
 STRENGTH: dict[str, int] = {
     "+": 1,

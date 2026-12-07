@@ -1,8 +1,8 @@
 import pytest
 
-from dice_dsl.ast import BinaryOp, Dice, Negate, Number, Select
-from dice_dsl.parser import parse
-from dice_dsl.tokens import DiceSyntaxError
+from dice_dsl.lang.ast import BinaryOp, Dice, Negate, Number, Select
+from dice_dsl.lang.parser import parse
+from dice_dsl.lang.tokens import DiceSyntaxError
 
 
 def test_number_parses_to_a_number_node():

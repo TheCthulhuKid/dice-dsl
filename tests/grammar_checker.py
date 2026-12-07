@@ -54,7 +54,7 @@ type Node = Text | CharSet | Rule | Sequence | Choice | Repeat
 
 def grammar_accepts(text: str) -> bool:
     """Return whether the whole of `text` is one string the grammar allows."""
-    rules = _rules(resources.files("dice_dsl").joinpath("grammar.gbnf").read_text())
+    rules = _rules(resources.files("dice_dsl.lang").joinpath("grammar.gbnf").read_text())
     return len(text) in _ends(Rule("root"), text, 0, rules)
 
 

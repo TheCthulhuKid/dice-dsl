@@ -3,11 +3,11 @@ import random
 import sys
 from collections.abc import Sequence
 
-from dice_dsl.evaluate import Die, Result, evaluate
-from dice_dsl.parser import parse
-from dice_dsl.printer import to_text
-from dice_dsl.thresholds import Outcome, outcome_for
-from dice_dsl.tokens import DiceSyntaxError
+from dice_dsl.lang.evaluate import Die, Result, evaluate
+from dice_dsl.lang.parser import parse
+from dice_dsl.lang.printer import to_text
+from dice_dsl.lang.thresholds import Outcome, outcome_for
+from dice_dsl.lang.tokens import DiceSyntaxError
 
 
 def format_error(source: str, error: DiceSyntaxError) -> str:

@@ -157,18 +157,19 @@ uv sync --locked --group dev
 .venv/bin/python -m ruff format --check .
 ```
 
-The code is in `src/dice_dsl/`:
+The code is in `src/dice_dsl/`, in one package per concern: `lang/` is the dice language, `corpus/` makes and
+scores the training data, and `cli.py` is the `roll` command.
 
 | Module | Job |
 |---|---|
-| `tokens.py` | Turns the text into tokens, each with its position. |
-| `ast.py` | The tree nodes: numbers, arithmetic and dice terms. |
-| `parser.py` | Builds the tree from the tokens and reports syntax errors with a position. |
-| `evaluate.py` | Rolls a tree with a random generator that is passed in. |
-| `printer.py` | Turns a tree back into its standard spelling. |
-| `thresholds.py` | Names a total as fail, partial or success. |
+| `lang/tokens.py` | Turns the text into tokens, each with its position. |
+| `lang/ast.py` | The tree nodes: numbers, arithmetic and dice terms. |
+| `lang/parser.py` | Builds the tree from the tokens and reports syntax errors with a position. |
+| `lang/evaluate.py` | Rolls a tree with a random generator that is passed in. |
+| `lang/printer.py` | Turns a tree back into its standard spelling. |
+| `lang/thresholds.py` | Names a total as fail, partial or success. |
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
-| `generate.py` | Makes random rolls, weighted towards the ones people make. |
-| `describe.py` | Says a roll in English, in one of several wordings. |
-| `dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
-| `scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |
+| `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
+| `corpus/describe.py` | Says a roll in English, in one of several wordings. |
+| `corpus/dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
+| `corpus/scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |

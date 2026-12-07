@@ -1,8 +1,8 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from dice_dsl.parser import parse
-from dice_dsl.tokens import DiceSyntaxError
+from dice_dsl.lang.parser import parse
+from dice_dsl.lang.tokens import DiceSyntaxError
 
 
 @dataclass(frozen=True)

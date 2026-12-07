@@ -1,4 +1,4 @@
-from dice_dsl.thresholds import outcome_for
+from dice_dsl.lang.thresholds import outcome_for
 
 
 def test_total_below_the_first_threshold_is_a_fail():

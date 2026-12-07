@@ -1,4 +1,4 @@
-from dice_dsl.scoring import Score, score_answer
+from dice_dsl.corpus.scoring import Score, score_answer
 
 
 def test_an_answer_equal_to_the_accepted_expression_matches():

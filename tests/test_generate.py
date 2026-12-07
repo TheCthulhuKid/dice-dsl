@@ -1,9 +1,9 @@
 import random
 
-from dice_dsl.ast import BinaryOp, Dice, Expr, Number
-from dice_dsl.generate import COUNT_WEIGHTS, MAX_MODIFIER, SIDES, random_roll
-from dice_dsl.parser import parse
-from dice_dsl.printer import to_text
+from dice_dsl.corpus.generate import COUNT_WEIGHTS, MAX_MODIFIER, SIDES, random_roll
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number
+from dice_dsl.lang.parser import parse
+from dice_dsl.lang.printer import to_text
 
 
 def rolls(seed: int) -> list[Expr]:

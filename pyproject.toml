@@ -11,7 +11,7 @@ dependencies = []
 
 [project.scripts]
 roll = "dice_dsl.cli:main"
-make-data = "dice_dsl.dataset:main"
+make-data = "dice_dsl.corpus.dataset:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

@@ -1,5 +1,5 @@
-from dice_dsl.ast import BinaryOp, Dice, Expr, Negate, Number, Select
-from dice_dsl.tokens import DiceSyntaxError, Token, TokenKind, tokenize
+from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Negate, Number, Select
+from dice_dsl.lang.tokens import DiceSyntaxError, Token, TokenKind, tokenize
 
 SELECTORS: list[TokenKind] = [
     TokenKind.DROP_HIGH,

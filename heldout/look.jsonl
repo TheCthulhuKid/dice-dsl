@@ -1,0 +1,30 @@
+{"request": "two d10, keep the best", "accepted":  ["2d10kh1", "2d10dl1"], "category":  "natural"}
+{"request": "Roll a pool of 10d8", "accepted":  ["10d8"], "category":  "natural"}
+{"request": "Roll a d one hundred bonus 10", "accepted":  ["1d100 + 10"], "category":  "natural"}
+{"request": "5 ten sided dice, lose the 2 worst", "accepted":  ["5d10dl2", "5d10kh3"], "category":  "natural"}
+{"request": "Drop a d12", "accepted":  ["1d12"], "category":  "natural"}
+{"request": "Throw 4 d 10", "accepted":  ["4d10"], "category":  "natural"}
+{"request": "d20+3", "accepted":  ["1d20 + 3"], "category":  "typed"}
+{"request": "4 d 10 dh 2", "accepted":  ["4d10dh2", "4d10kl2"], "category":  "typed"}
+{"request": "2 D 8", "accepted":  ["2d8"], "category":  "typed"}
+{"request": "3d 12 DL1 +2", "accepted":  ["3d12dl1 + 2", "3d12kh2 + 2"], "category":  "typed"}
+{"request": "2D10KH1", "accepted":  ["2d10kh1", "2d10dl1"], "category":  "typed"}
+{"request": "Four d100 DROP LOWEST 1", "accepted":  ["4d100dl1", "4d100kh3"], "category":  "typed"}
+{"request": "Give me a d 20 at disadvantage", "accepted":  ["2d20kl1", "2d20dh1"], "category":  "game"}
+{"request": "Advantage d20", "accepted":  ["2d20kh1", "2d20dl1"], "category":  "game"}
+{"request": "Roll with disadvantage 4d4", "accepted":  ["5d4kl4", "5d4dh1"], "category":  "game"}
+{"request": "Give me 3d12 with advantage", "accepted":  ["4d12kh3", "4d12dl1"], "category":  "game"}
+{"request": "Roll percentage dice", "accepted":  ["1d100"], "category":  "game"}
+{"request": "A d10 with disadvantage + 10", "accepted":  ["2d10kl1 + 10", "2d10dh1 + 10"], "category":  "game"}
+{"request": "role 3d6 plu 4", "accepted":  ["3d6 + 4"], "category":  "typos"}
+{"request": "roll 5s20 drop the lowest", "accepted":  ["5d20dl1", "5d20kh4"], "category":  "typos"}
+{"request": "3d10 keep hiest 2", "accepted":  ["3d10kh2", "3d10dl1"], "category":  "typos"}
+{"request": "Rol 6d12 minus 6", "accepted":  ["6d12 - 6"], "category":  "typos"}
+{"request": "2d8 mins 2", "accepted":  ["2d8 - 2"], "category":  "typos"}
+{"request": "oll 2d20", "accepted":  ["2d20"], "category":  "typos"}
+{"request": "Roll keep it together. That's 2d10 plus your wisdom, 2", "accepted":  ["2d10 + 2"], "category":  "wordy"}
+{"request": "And for a moment you see Caspian smile. Roll 2d10 + 1 please", "accepted":  ["2d10 + 1"], "category":  "wordy"}
+{"request": "I want you to roll violence 2d10 please but minus two because of your state", "accepted":  ["2d10 - 2"], "category":  "wordy"}
+{"request": "Give me 3d20 please. Drop the lowest", "accepted":  ["3d20dl1", "3d20kh2"], "category":  "wordy"}
+{"request": "I want a roll plus soul, that's 2d12 minus 2", "accepted":  ["2d12 - 2"], "category":  "wordy"}
+{"request": "Gimme a d twenty minus 3 for your wound", "accepted":  ["1d20 - 3"], "category":  "wordy"}

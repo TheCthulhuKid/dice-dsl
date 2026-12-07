@@ -112,6 +112,42 @@ $ roll '4d6dl1!'
 '!' goes once, straight after the sides, as in 4d6!dl1
 ```
 
+## Making training data
+
+`make-data` writes pairs of an English sentence and the notation it means, for training a model later.
+Each line of a file is one JSON object:
+
+```json
+{"text": "D 6, 4 of 'em throw the lowest away", "notation": "4d6dl1"}
+```
+
+```console
+$ uv run make-data
+Training pairs: 20236
+Validation pairs: 2059
+```
+
+- The files are `data/train.jsonl` and `data/validation.jsonl`. They are not committed.
+- About a tenth of the expressions go to validation, and no expression is in both files.
+- `--seed` (default 42) repeats the same files, `--pairs` (default 50000) is how many rolls are drawn
+  before duplicates are removed, and `--out` (default `data`) is the folder.
+
+### The held-out set
+
+`heldout/look.jsonl` and `heldout/score.jsonl` hold 30 requests each, written by hand in wording
+`make-data` does not produce. They are what a model is measured against. Each line has the request,
+every notation accepted for it, and a category:
+
+```json
+{"request": "two d10, keep the best", "accepted": ["2d10kh1", "2d10dl1"], "category": "natural"}
+```
+
+- The categories are `natural`, `typed`, `game`, `typos` and `wordy`, six lines of each per file.
+- "Advantage" means one extra die and drop the lowest; "disadvantage" drops the highest.
+- `look.jsonl` may be read to see what a model gets wrong. `score.jsonl` is only scored.
+- An answer is scored as a tree, not as text: `4D6 DL 1` matches `4d6dl1`. Two notations for the same
+  roll, such as `4d6dl1` and `4d6kh3`, are different trees, which is why a line lists every accepted one.
+
 ## Development
 
 ```sh
@@ -132,3 +168,7 @@ The code is in `src/dice_dsl/`:
 | `printer.py` | Turns a tree back into its standard spelling. |
 | `thresholds.py` | Names a total as fail, partial or success. |
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
+| `generate.py` | Makes random rolls, weighted towards the ones people make. |
+| `describe.py` | Says a roll in English, in one of several wordings. |
+| `dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
+| `scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |

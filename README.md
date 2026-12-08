@@ -176,3 +176,4 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `corpus/dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
 | `corpus/scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |
+| `ask/model.py` | The network: a small decoder-only transformer over characters, not trained yet. |

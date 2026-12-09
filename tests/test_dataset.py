@@ -4,7 +4,14 @@ import random
 import subprocess
 import sys
 
-from dice_dsl.corpus.dataset import VALIDATION_SHARE, Pair, make_pairs, split_pairs, write_pairs
+from dice_dsl.corpus.dataset import (
+    VALIDATION_SHARE,
+    Pair,
+    make_pairs,
+    read_pairs,
+    split_pairs,
+    write_pairs,
+)
 from dice_dsl.lang.parser import parse
 
 # Enough draws that the common rolls repeat, so removing duplicates has work to do.
@@ -72,6 +79,15 @@ def test_a_written_line_reads_back_as_its_pair():
         {"text": "Roll four d6", "notation": "4d6"},
         {"text": "a d20 plus 2", "notation": "1d20 + 2"},
     ]
+
+
+def test_read_pairs_gives_back_what_write_pairs_wrote():
+    pairs = [Pair(text="Roll four d6", notation="4d6"), Pair(text="a d20 plus 2", notation="1d20 + 2")]
+    file = io.StringIO()
+    write_pairs(pairs, file)
+    file.seek(0)
+
+    assert read_pairs(file) == pairs
 
 
 def test_validation_gets_about_its_share_of_the_pairs():

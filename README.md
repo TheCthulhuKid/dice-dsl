@@ -148,6 +148,28 @@ every notation accepted for it, and a category:
 - An answer is scored as a tree, not as text: `4D6 DL 1` matches `4d6dl1`. Two notations for the same
   roll, such as `4d6dl1` and `4d6kh3`, are different trees, which is why a line lists every accepted one.
 
+## Training the model
+
+`train` teaches a small model, from nothing, to turn the English of a pair into its notation. It reads
+the files `make-data` wrote and needs the `model` dependency group (see Development).
+
+```console
+$ uv run train --steps 3000
+cuda
+step   100  training 0.7671  validation 0.7531
+...
+step  3000  training 0.0010  validation 0.0008
+/home/you/models/dice-dsl/model.pt
+```
+
+- The first line is the device: `cuda` when a GPU is found, otherwise `cpu`.
+- Each loss line is one batch of 64 pairs, so the numbers jump about; read the trend. Lower is better.
+- `--steps` (default 100) is how many batches to train on, `--data` (default `data`) is the folder with
+  the two files, and `--out` (default `~/models/dice-dsl/model.pt`) is where the model is saved.
+- A run overwrites the file at `--out`. The model is kept outside the repository on purpose.
+- The validation pairs are written by the same templates as the training pairs, so a low validation
+  loss does not yet say how the model does on other wording. The held-out set is for that.
+
 ## Development
 
 The `model` group holds PyTorch, which only the model code under `ask/` needs. It is a large download.
@@ -173,7 +195,8 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
 | `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
-| `corpus/dataset.py` | The `make-data` command: makes, splits and writes the pairs. Also loads the held-out set. |
+| `corpus/dataset.py` | The `make-data` command: makes, splits, writes and reads the pairs. Also loads the held-out set. |
 | `corpus/scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |
-| `ask/model.py` | The network: a small decoder-only transformer over characters, not trained yet. |
+| `ask/model.py` | The network: a small decoder-only transformer over characters. |
+| `ask/train.py` | The `train` command: batches, the loss on the answer, the loop, saving and loading. |

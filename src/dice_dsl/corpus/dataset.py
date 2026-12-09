@@ -83,6 +83,14 @@ def split_pairs(pairs: Sequence[Pair], rng: random.Random) -> tuple[list[Pair], 
     return training, validation
 
 
+def read_pairs(file: TextIO) -> list[Pair]:
+    """Return a list of Pairs read one line at a time from a file."""
+    pairs = []
+    for line in file.readlines():
+        pairs.append(Pair(**json.loads(line)))
+    return pairs
+
+
 def write_pairs(pairs: Iterable[Pair], file: TextIO) -> None:
     """Write one JSON object per line."""
     for pair in pairs:

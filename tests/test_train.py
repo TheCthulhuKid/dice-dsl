@@ -1,11 +1,9 @@
-import random
-
 import torch
 
 from dice_dsl.ask.chars import decode, encode
 from dice_dsl.ask.model import DiceModel, ModelConfig
-from dice_dsl.ask.train import TrainConfig, answer_loss, load_model, make_batch, save_model, train
-from dice_dsl.corpus.dataset import Pair, make_pairs
+from dice_dsl.ask.train import TrainConfig, load_model, make_batch, save_model, train
+from dice_dsl.corpus.dataset import Pair
 
 # Small enough to train in about a second on the CPU, with room for the longest generated pair.
 TINY = ModelConfig(context=96, width=32, layers=2, heads=2)
@@ -34,14 +32,23 @@ def test_padding_is_not_a_target():
 
 def test_tiny_model_memorises_eight_pairs():
     torch.manual_seed(0)
-    pairs = make_pairs(random.Random(0), 8)
-    model = DiceModel(TINY)
+    pairs = [Pair(text=f"roll {count} d6", notation=f"{count}d6") for count in range(1, 9)]
+    logged = []
     config = TrainConfig(steps=100, batch_size=8, learning_rate=3e-3, log_every=50)
 
-    train(model, pairs, pairs, config, torch.Generator().manual_seed(0), lambda *losses: None)
+    train(
+        DiceModel(TINY),
+        pairs,
+        pairs,
+        config,
+        torch.Generator().manual_seed(0),
+        lambda *line: logged.append(line),
+    )
 
-    with torch.no_grad():
-        assert answer_loss(model, *make_batch(pairs, CPU)).item() < 0.05
+    step, training_loss, validation_loss = logged[-1]
+    assert step == 100
+    assert training_loss < 0.05
+    assert validation_loss < 0.05
 
 
 def test_saved_model_gives_the_same_output_after_loading(tmp_path):

@@ -200,3 +200,4 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |
 | `ask/model.py` | The network: a small decoder-only transformer over characters. |
 | `ask/train.py` | The `train` command: batches, the loss on the answer, the loop, saving and loading. |
+| `ask/translate.py` | Asks a trained model for a notation one character at a time and parses the answer into a tree. |

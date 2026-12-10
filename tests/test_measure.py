@@ -1,4 +1,8 @@
-from dice_dsl.ask.measure import Result, Tally, by_category, format_table, measure, tally
+import pytest
+
+from dice_dsl.ask.measure import Result, Tally, by_category, format_table, main, measure, tally
+from dice_dsl.ask.model import DiceModel, ModelConfig
+from dice_dsl.ask.train import save_model
 from dice_dsl.ask.translate import TranslationError
 from dice_dsl.corpus.dataset import HeldOutLine
 from dice_dsl.corpus.scoring import Score
@@ -15,6 +19,34 @@ RESULTS = [
     Result("typos", RIGHT),
     Result("natural", BROKEN),
 ]
+
+HELD_OUT = (
+    '{"request": "two d10, keep the best", "accepted": ["2d10kh1"], "category": "natural"}\n'
+    '{"request": "rol 3d6", "accepted": ["3d6"], "category": "typos"}\n'
+)
+PAIRS = '{"text": "roll three d6", "notation": "3d6"}\n'
+
+
+@pytest.fixture
+def model_file(tmp_path):
+    """An untrained model, small enough to load and ask in milliseconds."""
+    tiny = ModelConfig(context=96, width=32, layers=2, heads=2)
+    path = tmp_path / "model.pt"
+    save_model(DiceModel(tiny), tiny, path)
+    return path
+
+
+@pytest.fixture
+def run(tmp_path, model_file, capsys):
+    """Run the command on a file with the given text; return the exit code and what was printed."""
+
+    def run_measure(text: str, *flags: str):
+        file = tmp_path / "requests.jsonl"
+        file.write_text(text)
+        code = main([str(file), "--model", str(model_file), *flags])
+        return code, capsys.readouterr()
+
+    return run_measure
 
 
 def always(answer: str):
@@ -58,3 +90,33 @@ def test_table_shows_each_category_and_the_total():
     natural, total = table.splitlines()[-2:]
     assert natural.split() == ["natural", "5/6", "83%", "4/6", "67%"]
     assert total.split() == ["all", "27/30", "90%", "15/30", "50%"]
+
+
+def test_measure_prints_the_table_for_a_held_out_file(run):
+    code, printed = run(HELD_OUT)
+
+    assert code == 0
+    natural, typos, total = (row.split() for row in printed.out.splitlines()[-3:])
+    assert (natural[0], typos[0], total[0]) == ("natural", "typos", "all")
+    assert total[1].endswith("/2")
+
+
+def test_pairs_flag_reads_a_file_of_pairs(run):
+    code, printed = run(PAIRS, "--pairs")
+
+    assert code == 0
+    assert printed.out.splitlines()[-2].split()[0] == "validation"
+
+
+def test_a_pairs_file_without_the_flag_fails_with_a_message(run):
+    code, printed = run(PAIRS)
+
+    assert code == 1
+    assert len(printed.err.splitlines()) == 1
+
+
+def test_a_held_out_file_with_the_pairs_flag_fails_with_a_message(run):
+    code, printed = run(HELD_OUT, "--pairs")
+
+    assert code == 1
+    assert len(printed.err.splitlines()) == 1

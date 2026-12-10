@@ -4,9 +4,12 @@ import random
 import subprocess
 import sys
 
+import pytest
+
 from dice_dsl.corpus.dataset import (
     VALIDATION_SHARE,
     Pair,
+    PairError,
     make_pairs,
     read_pairs,
     split_pairs,
@@ -95,3 +98,10 @@ def test_validation_gets_about_its_share_of_the_pairs():
 
     share = len(validation) / (len(training) + len(validation))
     assert VALIDATION_SHARE / 2 < share < VALIDATION_SHARE * 2
+
+
+def test_a_line_that_is_not_a_pair_raises():
+    file = io.StringIO('{"text": "roll a d6", "notation": "1d6"}\n{"request": "roll a d6"}\n')
+
+    with pytest.raises(PairError, match="line 2"):
+        read_pairs(file)

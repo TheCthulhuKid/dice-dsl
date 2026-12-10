@@ -104,21 +104,21 @@ def _print_losses(step: int, training_loss: float, validation_loss: float) -> No
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="train")
-    parser.add_argument("--steps", type=int, default=100, help="The number of steps to train")
-    parser.add_argument(
+    arg_parser = argparse.ArgumentParser(prog="train")
+    arg_parser.add_argument("--steps", type=int, default=100, help="The number of steps to train")
+    arg_parser.add_argument(
         "--data",
         type=Path,
         default="data",
         help="The path to the directory the data will be read from. Default is 'data'",
     )
-    parser.add_argument(
+    arg_parser.add_argument(
         "--out",
         type=Path,
         default="~/models/dice-dsl/model.pt",
         help="The path to the file the data will be written to. Default is '~/models/dice-dsl/model.pt'",
     )
-    return parser
+    return arg_parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:

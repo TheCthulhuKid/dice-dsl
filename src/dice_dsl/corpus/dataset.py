@@ -17,6 +17,9 @@ CATEGORIES: tuple[str, ...] = ("natural", "typed", "game", "typos", "wordy")
 class HeldOutError(ValueError): ...
 
 
+class PairError(ValueError): ...
+
+
 @dataclass(frozen=True)
 class HeldOutLine:
     request: str
@@ -84,10 +87,16 @@ def split_pairs(pairs: Sequence[Pair], rng: random.Random) -> tuple[list[Pair], 
 
 
 def read_pairs(file: TextIO) -> list[Pair]:
-    """Return a list of Pairs read one line at a time from a file."""
+    """Return the pairs of a file, one per JSON line.
+
+    Raise PairError, naming the line number, for broken JSON or a line that is not a pair.
+    """
     pairs = []
-    for line in file.readlines():
-        pairs.append(Pair(**json.loads(line)))
+    for index, line in enumerate(file.readlines(), start=1):
+        try:
+            pairs.append(Pair(**json.loads(line)))
+        except (json.JSONDecodeError, TypeError) as error:
+            raise PairError(f"Error on line {index}. Not a pair of text and notation: {error}") from error
     return pairs
 
 

@@ -13,6 +13,7 @@ dependencies = []
 roll = "dice_dsl.cli:main"
 make-data = "dice_dsl.corpus.dataset:main"
 train = "dice_dsl.ask.train:main"
+measure = "dice_dsl.ask.measure:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

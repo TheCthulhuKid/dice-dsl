@@ -170,6 +170,40 @@ step  3000  training 0.0010  validation 0.0008
 - The validation pairs are written by the same templates as the training pairs, so a low validation
   loss does not yet say how the model does on other wording. The held-out set is for that.
 
+## Measuring the model
+
+`measure` asks the trained model every request in a file and prints a table: how many answers parse,
+and how many have the tree of an accepted answer. It needs the `model` dependency group too.
+
+```console
+$ uv run measure heldout/look.jsonl
+cuda
+category          parsed         matched
+natural         6/6 100%        2/6  33%
+typed           5/6  83%        1/6  17%
+game            6/6 100%        0/6   0%
+typos           5/6  83%        2/6  33%
+wordy           6/6 100%        0/6   0%
+all           28/30  93%       5/30  17%
+$ uv run measure data/validation.jsonl --pairs
+cuda
+category            parsed         matched
+validation  2041/2042 100%  2027/2042  99%
+all         2041/2042 100%  2027/2042  99%
+```
+
+- The first line printed is the device, then one row per category and a last row, `all`, for the file.
+- Each cell is a count and a whole percentage, such as `4/6  67%`. A category of the held-out set has
+  six lines, so read the counts: one line is 17 points.
+- `parsed` only says the answer is valid notation. `matched` is the one that says it is the right roll.
+- These are the numbers of the first trained model. It matches 99% of the validation pairs, which the
+  same templates wrote as its training pairs, and 5 of the 30 held-out requests: it learned the
+  templates, not yet the wording outside them.
+- `--pairs` says the file holds generated pairs (`text` and `notation`), which get the one category
+  `validation`. Without it the file is read as held-out lines.
+- `--model` (default `~/models/dice-dsl/model.pt`) is the model to ask.
+- A file of the wrong shape prints one line naming the file and the line, and exits with 1.
+
 ## Development
 
 The `model` group holds PyTorch, which only the model code under `ask/` needs. It is a large download.
@@ -196,8 +230,9 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
 | `corpus/dataset.py` | The `make-data` command: makes, splits, writes and reads the pairs. Also loads the held-out set. |
-| `corpus/scoring.py` | Scores an answer: does it parse, and is its tree one of the accepted trees. |
+| `corpus/scoring.py` | Scores an answer, as text or as a tree: does it parse, and is its tree one of the accepted trees. |
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |
 | `ask/model.py` | The network: a small decoder-only transformer over characters. |
 | `ask/train.py` | The `train` command: batches, the loss on the answer, the loop, saving and loading. |
 | `ask/translate.py` | Asks a trained model for a notation one character at a time and parses the answer into a tree. |
+| `ask/measure.py` | The `measure` command: runs a file of requests through the model and counts what parses and matches. |

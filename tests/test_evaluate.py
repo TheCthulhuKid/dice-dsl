@@ -1,17 +1,7 @@
+from fakes import ScriptedRng
+
 from dice_dsl.lang.ast import BinaryOp, Dice, Negate, Number, Select
 from dice_dsl.lang.evaluate import MAX_EXPLOSIONS, DiceRoll, Die, Result, evaluate
-
-
-class ScriptedRng:
-    """Hands out the given dice in order and records each range it was asked for."""
-
-    def __init__(self, *values: int) -> None:
-        self._values = iter(values)
-        self.asked: list[tuple[int, int]] = []
-
-    def randint(self, a: int, b: int) -> int:
-        self.asked.append((a, b))
-        return next(self._values)
 
 
 def test_three_d6_rolls_exactly_three_dice_and_sums_them():

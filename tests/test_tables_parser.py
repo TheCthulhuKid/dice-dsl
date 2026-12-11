@@ -39,6 +39,18 @@ def test_weight_that_is_not_a_number_is_an_error():
     assert excinfo.value.pos == Position(line=2, column=3)
 
 
+def test_zero_weight_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables("table weather\n  2 | rain\n  0 | fog\nend\n")
+    assert excinfo.value.pos == Position(line=3, column=3)
+
+
+def test_table_without_entries_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables(WEATHER + "\ntable street\nend\n")
+    assert excinfo.value.pos == Position(line=6, column=1)
+
+
 def test_entry_outside_a_table_is_an_error():
     with pytest.raises(TableSyntaxError) as excinfo:
         parse_tables(WEATHER + "  nothing moves\n")

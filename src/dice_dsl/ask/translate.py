@@ -5,6 +5,7 @@ from pathlib import Path
 lazy import torch
 
 from dice_dsl.ask.chars import END_ID, SEPARATOR, UnknownCharacterError, decode, encode
+from dice_dsl.corpus.describe import MAX_SENTENCE_LENGTH
 from dice_dsl.lang.ast import Expr
 from dice_dsl.lang.parser import parse
 from dice_dsl.lang.tokens import DiceSyntaxError
@@ -12,7 +13,8 @@ lazy from dice_dsl.ask.model import DiceModel
 lazy from dice_dsl.ask.train import load_model, pick_device
 
 MAX_ANSWER_LENGTH: int = 32
-MAX_REQUEST_LENGTH: int = 95
+# One cap for both: a request longer than any sentence the model was trained on is refused.
+MAX_REQUEST_LENGTH: int = MAX_SENTENCE_LENGTH
 
 type Translate = Callable[[str], Expr]
 

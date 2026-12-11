@@ -367,6 +367,7 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
 | `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
+| `corpus/phrases.py` | The wordings `describe` chooses from, and how often it takes each kind. |
 | `corpus/dataset.py` | The `make-data` command: makes, splits, writes and reads the pairs. Also loads the held-out set. |
 | `corpus/scoring.py` | Scores an answer's tree: is it one of the accepted trees. |
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |

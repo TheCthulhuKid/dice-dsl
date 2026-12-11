@@ -50,8 +50,8 @@ def test_a_line_without_an_accepted_expression_raises():
             load_held_out(io.StringIO(json.dumps(line) + "\n"))
 
 
-def test_each_file_holds_thirty_lines():
-    assert len(held_out("look.jsonl")) == 30
+def test_each_file_holds_its_number_of_lines():
+    assert len(held_out("look.jsonl")) == 60
     assert len(held_out("score.jsonl")) == 30
 
 

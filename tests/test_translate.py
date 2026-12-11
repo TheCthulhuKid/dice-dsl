@@ -69,9 +69,9 @@ def test_a_request_too_long_for_the_model_raises():
 
 
 def test_a_character_outside_the_table_raises():
-    assert "?" not in CHARS
+    assert "🎲" not in CHARS
     with pytest.raises(TranslationError):
-        translate("roll 2d6?", scripted("2d6\n"))
+        translate("roll 2d6 🎲", scripted("2d6\n"))
 
 
 def test_the_caps_fit_the_real_model():

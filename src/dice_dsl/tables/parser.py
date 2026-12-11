@@ -60,9 +60,12 @@ def _entry(raw: str, line_no: int) -> Entry:
         return Entry(1, raw.strip(), Position(line_no, _column(raw)))
     text_pos = Position(line_no, len(raw) - len(after.lstrip()) + 1)
     weight_text = before.strip()
+    weight_pos = Position(line_no, _column(raw))
     if not weight_text.isdecimal():
-        raise TableSyntaxError("A numeric weight was expected", Position(line_no, _column(raw)))
+        raise TableSyntaxError("A numeric weight was expected", weight_pos)
     weight = int(weight_text)
+    if weight == 0:
+        raise TableSyntaxError("A weight must be greater than 0", weight_pos)
     text = after.strip()
     if not text:
         raise TableSyntaxError("A text was expected for the entry", text_pos)
@@ -75,6 +78,8 @@ def _table(name: str, pos: Position, lines: Iterator[Line]) -> Table:
         if _is_header(raw):
             break
         if raw.strip() == END:
+            if not entries:
+                raise TableSyntaxError("No entries found for the table", pos)
             return Table(name, tuple(entries), pos)
         entries.append(_entry(raw, line_no))
     raise TableSyntaxError("No end provided", pos)

@@ -72,7 +72,7 @@ Letters can be upper or lower case, and spaces are allowed anywhere between the 
 
 The limits:
 
-- A roll has at least 1 die, and a die has at least 2 sides.
+- A dice term rolls at least 1 die and at most 100, and a die has at least 2 sides.
 - A dice term takes one keep or drop, and its number is at least 1 and no more than the number of
   dice written.
 - One die can cause at most 100 extra dice by exploding.

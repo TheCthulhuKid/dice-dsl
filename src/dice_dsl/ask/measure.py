@@ -3,11 +3,10 @@ import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import partial
 from pathlib import Path
 
-from dice_dsl.ask.train import DEFAULT_MODEL_PATH, load_model, pick_device
-from dice_dsl.ask.translate import Translate, TranslationError, greedy, translate
+from dice_dsl.ask.train import DEFAULT_MODEL_PATH
+from dice_dsl.ask.translate import Translate, TranslationError, load_translate
 from dice_dsl.corpus.dataset import HeldOutError, HeldOutLine, Pair, PairError, load_held_out, read_pairs
 from dice_dsl.corpus.scoring import Score, score_tree
 
@@ -120,8 +119,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             advice = "try without --pairs" if args.pairs else "for a file of pairs, add --pairs"
             print(f"{args.file}: {error} ({advice})", file=sys.stderr)
             return 1
-    model = load_model(args.model.expanduser(), pick_device())
-    ask = partial(translate, next_id=greedy(model))
+    ask = load_translate(args.model)
 
     results = measure(lines, ask)
     print(format_table(by_category(results), tally(results)))

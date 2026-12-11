@@ -2,11 +2,10 @@ import argparse
 import random
 import sys
 from collections.abc import Callable, Sequence
-from functools import partial
 from pathlib import Path
 
-from dice_dsl.ask.train import DEFAULT_MODEL_PATH, load_model, pick_device
-from dice_dsl.ask.translate import Translate, TranslationError, greedy, translate
+from dice_dsl.ask.train import DEFAULT_MODEL_PATH
+from dice_dsl.ask.translate import Translate, TranslationError, load_translate
 from dice_dsl.lang.ast import Expr
 from dice_dsl.lang.evaluate import Die, Result, Rng, evaluate
 from dice_dsl.lang.parser import parse
@@ -142,8 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if success <= partial_success:
             arg_parser.error("The success threshold must be higher than the partial")
     if args.ask:
-        model = load_model(args.model.expanduser(), pick_device())
-        translate_request = partial(translate, next_id=greedy(model))
+        translate_request = load_translate(args.model)
         return ask(source, translate_request, confirm_at_terminal, rng, thresholds)
     try:
         tree = parse(source)

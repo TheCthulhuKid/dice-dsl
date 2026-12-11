@@ -1,4 +1,6 @@
 from collections.abc import Callable, Sequence
+from functools import partial
+from pathlib import Path
 
 lazy import torch
 
@@ -7,6 +9,7 @@ from dice_dsl.lang.ast import Expr
 from dice_dsl.lang.parser import parse
 from dice_dsl.lang.tokens import DiceSyntaxError
 lazy from dice_dsl.ask.model import DiceModel
+lazy from dice_dsl.ask.train import load_model, pick_device
 
 MAX_ANSWER_LENGTH: int = 32
 MAX_REQUEST_LENGTH: int = 95
@@ -56,3 +59,13 @@ def greedy(model: DiceModel) -> NextId:
         return last.argmax().item()
 
     return next_id
+
+
+def load_translate(model_path: Path) -> Translate:
+    """Return a Translate that asks the model saved at `model_path`, taking its most likely answer.
+
+    A `~` in the path is expanded. The model goes on the GPU when one is found, and the device is
+    named on standard error.
+    """
+    model = load_model(model_path.expanduser(), pick_device())
+    return partial(translate, next_id=greedy(model))

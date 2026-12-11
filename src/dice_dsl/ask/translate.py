@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 
 import torch
 
-from dice_dsl.ask.chars import CHARS, END, SEPARATOR, UnknownCharacterError, decode, encode
+from dice_dsl.ask.chars import END_ID, SEPARATOR, UnknownCharacterError, decode, encode
 from dice_dsl.ask.model import DiceModel
 from dice_dsl.lang.ast import Expr
 from dice_dsl.lang.parser import parse
@@ -25,7 +25,7 @@ def complete(request: str, next_id: NextId) -> str:
 
     while len(answer) <= MAX_ANSWER_LENGTH:
         picked = next_id(start + answer)
-        if picked == CHARS.index(END):
+        if picked == END_ID:
             return decode(answer)
         answer.append(picked)
     raise TranslationError(f"The answer did not end within {MAX_ANSWER_LENGTH} characters")

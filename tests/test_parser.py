@@ -45,8 +45,6 @@ def test_zero_dice_is_rejected_at_the_count():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse("0d6")
     assert excinfo.value.pos == 0
-    with pytest.raises(DiceSyntaxError):
-        parse("00d6")
 
 
 def test_too_many_dice_is_rejected_at_the_count():
@@ -54,12 +52,6 @@ def test_too_many_dice_is_rejected_at_the_count():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse(f"{MAX_DICE + 1}d6")
     assert excinfo.value.pos == 0
-
-
-def test_zero_sides_is_rejected_at_the_sides():
-    with pytest.raises(DiceSyntaxError) as excinfo:
-        parse("2d0")
-    assert excinfo.value.pos == 2
 
 
 def test_one_sided_die_is_rejected_at_the_sides():

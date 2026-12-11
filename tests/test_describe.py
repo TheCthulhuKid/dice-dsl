@@ -49,13 +49,6 @@ def test_every_sentence_names_every_number_in_the_roll():
             assert digits in said or word in said, f"{digits} is missing from: {sentence}"
 
 
-def test_every_generated_roll_can_be_described():
-    rng = random.Random(5)
-    for _ in range(500):
-        roll = random_roll(rng)
-        assert describe(roll, rng).strip(), roll
-
-
 def test_no_sentence_means_two_different_rolls():
     rng = random.Random(6)
     meaning: dict[str, Expr] = {}

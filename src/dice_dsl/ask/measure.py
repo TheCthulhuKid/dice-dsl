@@ -6,9 +6,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-import torch
-
-from dice_dsl.ask.train import load_model
+from dice_dsl.ask.train import DEFAULT_MODEL_PATH, load_model, pick_device
 from dice_dsl.ask.translate import TranslationError, greedy, translate
 from dice_dsl.corpus.dataset import HeldOutError, HeldOutLine, Pair, PairError, load_held_out, read_pairs
 from dice_dsl.corpus.scoring import Score, score_tree
@@ -30,11 +28,11 @@ class Tally:
     matched: int
 
 
-def measure(lines: Iterable[HeldOutLine], translate: Translate) -> list[Result]:
+def measure(lines: Iterable[HeldOutLine], ask: Translate) -> list[Result]:
     results = []
     for line in lines:
         try:
-            tree = translate(line.request)
+            tree = ask(line.request)
             score = score_tree(tree, line.accepted)
         except TranslationError:
             score = Score(parses=False, matches=False)
@@ -98,8 +96,8 @@ def _build_parser() -> argparse.ArgumentParser:
     arg_parser.add_argument(
         "--model",
         type=Path,
-        default="~/models/dice-dsl/model.pt",
-        help="The file of the trained model. Default is '~/models/dice-dsl/model.pt'",
+        default=DEFAULT_MODEL_PATH,
+        help=f"The file of the trained model. Default is '{DEFAULT_MODEL_PATH}'",
     )
     return arg_parser
 
@@ -125,10 +123,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             advice = "try without --pairs" if args.pairs else "for a file of pairs, add --pairs"
             print(f"{args.file}: {error} ({advice})", file=sys.stderr)
             return 1
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(device)
-
-    model = load_model(args.model.expanduser(), device)
+    model = load_model(args.model.expanduser(), pick_device())
     ask = partial(translate, next_id=greedy(model))
 
     results = measure(lines, ask)

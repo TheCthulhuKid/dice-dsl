@@ -43,6 +43,12 @@ def test_an_answer_that_never_ends_raises():
         complete("roll four d6", scripted("1" * MAX_ANSWER_LENGTH * 2))
 
 
+def test_an_answer_as_long_as_the_cap_gets_through():
+    longest = "1" * MAX_ANSWER_LENGTH
+
+    assert complete("roll four d6", scripted(longest + "\n")) == longest
+
+
 def test_good_text_gives_its_tree():
     assert translate("Roll four d6 and drop the lowest", scripted("4d6dl1\n")) == parse("4d6dl1")
 

@@ -162,9 +162,10 @@ step  3000  training 0.0010  validation 0.0008
 /home/you/models/dice-dsl/model.pt
 ```
 
-- The first line is the device: `cuda` when a GPU is found, otherwise `cpu`.
+- The first line is the device: `cuda` when a GPU is found, otherwise `cpu`. It goes to standard error.
 - Each loss line is one batch of 64 pairs, so the numbers jump about; read the trend. Lower is better.
-- `--steps` (default 100) is how many batches to train on, `--data` (default `data`) is the folder with
+  A line is printed every 100 steps and after the last step.
+- `--steps` (default 3000) is how many batches to train on, `--data` (default `data`) is the folder with
   the two files, and `--out` (default `~/models/dice-dsl/model.pt`) is where the model is saved.
 - A run overwrites the file at `--out`. The model is kept outside the repository on purpose.
 - The validation pairs are written by the same templates as the training pairs, so a low validation
@@ -192,7 +193,8 @@ validation  2041/2042 100%  2027/2042  99%
 all         2041/2042 100%  2027/2042  99%
 ```
 
-- The first line printed is the device, then one row per category and a last row, `all`, for the file.
+- The first line printed is the device, on standard error, so `measure FILE > table.txt` saves only the
+  table: one row per category and a last row, `all`, for the file.
 - Each cell is a count and a whole percentage, such as `4/6  67%`. A category of the held-out set has
   six lines, so read the counts: one line is 17 points.
 - `parsed` only says the answer is valid notation. `matched` is the one that says it is the right roll.
@@ -230,7 +232,7 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
 | `corpus/dataset.py` | The `make-data` command: makes, splits, writes and reads the pairs. Also loads the held-out set. |
-| `corpus/scoring.py` | Scores an answer, as text or as a tree: does it parse, and is its tree one of the accepted trees. |
+| `corpus/scoring.py` | Scores an answer's tree: is it one of the accepted trees. |
 | `ask/chars.py` | The table of characters a model reads and writes, and how a pair becomes numbers. |
 | `ask/model.py` | The network: a small decoder-only transformer over characters. |
 | `ask/train.py` | The `train` command: batches, the loss on the answer, the loop, saving and loading. |

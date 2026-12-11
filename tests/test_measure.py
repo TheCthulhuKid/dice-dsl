@@ -32,7 +32,7 @@ def model_file(tmp_path):
     """An untrained model, small enough to load and ask in milliseconds."""
     tiny = ModelConfig(context=96, width=32, layers=2, heads=2)
     path = tmp_path / "model.pt"
-    save_model(DiceModel(tiny), tiny, path)
+    save_model(DiceModel(tiny), path)
     return path
 
 

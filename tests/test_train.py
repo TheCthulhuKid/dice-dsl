@@ -57,7 +57,7 @@ def test_saved_model_gives_the_same_output_after_loading(tmp_path):
     path = tmp_path / "model.pt"
     ids = torch.randint(TINY.vocab_size, (1, 8))
 
-    save_model(model, TINY, path)
+    save_model(model, path)
     loaded = load_model(path, CPU)
 
     with torch.no_grad():

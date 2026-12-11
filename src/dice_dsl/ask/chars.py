@@ -3,6 +3,8 @@ from collections.abc import Sequence
 CHARS: str = "abcdefghijklmnopqrstuvwxyz0123456789' ,+-.\t\n"
 SEPARATOR: str = "\t"
 END: str = "\n"
+SEPARATOR_ID: int = CHARS.index(SEPARATOR)
+END_ID: int = CHARS.index(END)
 
 
 class UnknownCharacterError(ValueError): ...

@@ -2,7 +2,6 @@ import random
 
 from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
 
-# Accessed by index
 BASE_NUMBERS: tuple[str, ...] = (
     "zero",
     "one",
@@ -34,7 +33,6 @@ BASE_TENS: dict[int, str] = {
     70: "seventy",
     80: "eighty",
     90: "ninety",
-    100: "one hundred",
 }
 COMPACT_CHANCE: float = 0.4
 DIGIT_CHANCE: float = 0.3
@@ -79,6 +77,8 @@ def number_word(number: int) -> str:
     """
     if number < 0 or number > 100:
         raise ValueError("Numbers must be between 0 and 100")
+    if number == 100:
+        return "one hundred"
     if number < 20:
         return BASE_NUMBERS[number]
     if number in BASE_TENS:
@@ -131,7 +131,7 @@ def _fitting_phrases(dice: Dice) -> tuple[str, ...]:
 
 def _article(sides: str) -> str:
     """Return "an" when the sides, as a word or as digits, start with a vowel sound, and "a" otherwise."""
-    starts_with_vowel_sound = sides.startswith("e") or sides in ("8", "11", "18")
+    starts_with_vowel_sound = sides.startswith(("e", "8")) or sides in ("11", "18")
     return "an" if starts_with_vowel_sound else "a"
 
 

@@ -40,7 +40,7 @@ def load_held_out(file: TextIO) -> list[HeldOutLine]:
     an unknown category or an invalid accepted list.
     """
     held_out = []
-    for index, line in enumerate(file.readlines(), start=1):
+    for index, line in enumerate(file, start=1):
         if not line.strip():
             continue
         held_out.append(_held_out_line(line, index))
@@ -92,7 +92,7 @@ def read_pairs(file: TextIO) -> list[Pair]:
     Raise PairError, naming the line number, for broken JSON or a line that is not a pair.
     """
     pairs = []
-    for index, line in enumerate(file.readlines(), start=1):
+    for index, line in enumerate(file, start=1):
         try:
             pairs.append(Pair(**json.loads(line)))
         except (json.JSONDecodeError, TypeError) as error:
@@ -116,6 +116,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     arg_parser.add_argument(
         "--out",
+        type=Path,
         default="data",
         help="The path to the directory the data will be written to. Default is 'data'",
     )
@@ -129,7 +130,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     rng = random.Random(args.seed)
     pairs = make_pairs(rng, args.pairs)
     training, validation = split_pairs(pairs, rng)
-    out = Path(args.out)
+    out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     train_path = out / "train.jsonl"
     with open(train_path, "w") as training_data:

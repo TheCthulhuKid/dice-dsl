@@ -1,3 +1,5 @@
+import pytest
+
 from dice_dsl.cli import format_error, format_result, main
 from dice_dsl.lang.ast import Dice, Select
 from dice_dsl.lang.evaluate import DiceRoll, Die, Result
@@ -53,6 +55,13 @@ def test_thresholds_option_prints_the_outcome_after_the_total(capsys):
     assert main(["4 * 3", "--thresholds", "10", "15"]) == 0
 
     assert capsys.readouterr().out == "Total: 12\nOutcome: partial\n"
+
+
+def test_thresholds_the_wrong_way_round_exit_with_2():
+    with pytest.raises(SystemExit) as excinfo:
+        main(["2d6", "--thresholds", "10", "7"])
+
+    assert excinfo.value.code == 2
 
 
 def test_roll_without_thresholds_prints_no_outcome(capsys):

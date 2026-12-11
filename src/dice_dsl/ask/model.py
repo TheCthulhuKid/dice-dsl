@@ -18,10 +18,7 @@ class ModelConfig:
 class Block(nn.Module):
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
-        self.mlp_norm = nn.LayerNorm(config.width)
-        self.widen = nn.Linear(config.width, config.width * 4)
-        self.gelu = nn.GELU()
-        self.narrow = nn.Linear(config.width * 4, config.width)
+        self.heads = config.heads
         self.attention_norm = nn.LayerNorm(config.width)
         self.query = nn.Linear(config.width, config.width)
         self.key = nn.Linear(config.width, config.width)
@@ -29,7 +26,10 @@ class Block(nn.Module):
         mask = torch.tril(torch.ones(config.context, config.context, dtype=torch.bool))
         self.register_buffer("mask", mask)
         self.merge = nn.Linear(config.width, config.width)
-        self.heads = config.heads
+        self.mlp_norm = nn.LayerNorm(config.width)
+        self.widen = nn.Linear(config.width, config.width * 4)
+        self.gelu = nn.GELU()
+        self.narrow = nn.Linear(config.width * 4, config.width)
 
     def forward(self, x: Tensor) -> Tensor:
         time = x.shape[1]
@@ -63,6 +63,7 @@ class Block(nn.Module):
 class DiceModel(nn.Module):
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
+        self.config = config
         self.char_table = nn.Embedding(config.vocab_size, config.width)
         self.position_table = nn.Embedding(config.context, config.width)
         self.output = nn.Linear(config.width, config.vocab_size)

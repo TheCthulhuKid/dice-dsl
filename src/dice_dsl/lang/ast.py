@@ -1,5 +1,8 @@
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, get_args
+
+type SelectKind = Literal["kh", "kl", "dh", "dl"]
+SELECT_KINDS: tuple[SelectKind, ...] = get_args(SelectKind.__value__)
 
 
 @dataclass(frozen=True)
@@ -29,7 +32,7 @@ class Dice:
 
 @dataclass(frozen=True)
 class Select:
-    kind: Literal["kh", "kl", "dh", "dl"]
+    kind: SelectKind
     count: int
 
 

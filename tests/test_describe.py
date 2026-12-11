@@ -93,12 +93,12 @@ def test_a_roll_without_the_advantage_shape_is_never_called_advantage():
 
 
 def test_a_typo_never_changes_a_number():
-    sentence = "roll 4d6 drop the lowest 2 and add 13"
+    sentence = "roll 4d100 drop the lowest 2 and add 13"
     misspelt = [_with_typo(sentence, random.Random(seed)) for seed in range(200)]
 
     assert any(text != sentence for text in misspelt)
     for text in misspelt:
-        assert re.findall(r"\d+", text) == ["4", "6", "2", "13"], text
+        assert re.findall(r"\d+", text) == ["4", "100", "2", "13"], text
 
 
 def test_every_sentence_fits_the_request_cap():

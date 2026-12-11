@@ -21,10 +21,40 @@
 {"request": "3d10 keep hiest 2", "accepted":  ["3d10kh2", "3d10dl1"], "category":  "typos"}
 {"request": "Rol 6d12 minus 6", "accepted":  ["6d12 - 6"], "category":  "typos"}
 {"request": "2d8 mins 2", "accepted":  ["2d8 - 2"], "category":  "typos"}
-{"request": "oll 2d20", "accepted":  ["2d20"], "category":  "typos"}
+{"request": "rpll 2d20", "accepted":  ["2d20"], "category":  "typos"}
 {"request": "Roll keep it together. That's 2d10 plus your wisdom, 2", "accepted":  ["2d10 + 2"], "category":  "wordy"}
 {"request": "And for a moment you see Caspian smile. Roll 2d10 + 1 please", "accepted":  ["2d10 + 1"], "category":  "wordy"}
 {"request": "I want you to roll violence 2d10 please but minus two because of your state", "accepted":  ["2d10 - 2"], "category":  "wordy"}
 {"request": "Give me 3d20 please. Drop the lowest", "accepted":  ["3d20dl1", "3d20kh2"], "category":  "wordy"}
 {"request": "I want a roll plus soul, that's 2d12 minus 2", "accepted":  ["2d12 - 2"], "category":  "wordy"}
 {"request": "Gimme a d twenty minus 3 for your wound", "accepted":  ["1d20 - 3"], "category":  "wordy"}
+{"request": "four d8, keep the lowest two", "accepted":  ["4d8kl2", "4d8dh2"], "category":  "natural"}
+{"request": "Roll a set of 7d6", "accepted":  ["7d6"], "category":  "natural"}
+{"request": "A d twelve with a penalty of 3", "accepted":  ["1d12 - 3"], "category":  "natural"}
+{"request": "6 four sided dice, discard the 2 best", "accepted":  ["6d4dh2", "6d4kl4"], "category":  "natural"}
+{"request": "Chuck a d20", "accepted":  ["1d20"], "category":  "natural"}
+{"request": "Roll two d six and add four", "accepted":  ["2d6 + 4"], "category":  "natural"}
+{"request": "d8-1", "accepted":  ["1d8 - 1"], "category":  "typed"}
+{"request": "3 d 6 kl 1", "accepted":  ["3d6kl1", "3d6dh2"], "category":  "typed"}
+{"request": "5D  12", "accepted":  ["5d12"], "category":  "typed"}
+{"request": "4d 20 KH2 -1", "accepted":  ["4d20kh2 - 1", "4d20dl2 - 1"], "category":  "typed"}
+{"request": "6D8DH2", "accepted":  ["6d8dh2", "6d8kl4"], "category":  "typed"}
+{"request": "Three d12 KEEP LOWEST 1", "accepted":  ["3d12kl1", "3d12dh2"], "category":  "typed"}
+{"request": "Roll a d8 with advantage", "accepted":  ["2d8kh1", "2d8dl1"], "category":  "game"}
+{"request": "Disadvantage, 2d6", "accepted":  ["3d6kl2", "3d6dh1"], "category":  "game"}
+{"request": "5d10, advantage", "accepted":  ["6d10kh5", "6d10dl1"], "category":  "game"}
+{"request": "Roll percent dice minus 5", "accepted":  ["1d100 - 5"], "category":  "game"}
+{"request": "With advantage, a d20 minus 1", "accepted":  ["2d20kh1 - 1", "2d20dl1 - 1"], "category":  "game"}
+{"request": "Roll 2d12 at disadvantage plus 3", "accepted":  ["3d12kl2 + 3", "3d12dh1 + 3"], "category":  "game"}
+{"request": "rlol 2d4 plus 1", "accepted":  ["2d4 + 1"], "category":  "typos"}
+{"request": "roll 3x10 drop the lowset", "accepted":  ["3d10dl1", "3d10kh2"], "category":  "typos"}
+{"request": "4d12 kep lowest 2", "accepted":  ["4d12kl2", "4d12dh2"], "category":  "typos"}
+{"request": "Rol 5d6 muins 3", "accepted":  ["5d6 - 3"], "category":  "typos"}
+{"request": "trow 2e20", "accepted":  ["2d20"], "category":  "typos"}
+{"request": "giv me 6d10", "accepted":  ["6d10"], "category":  "typos"}
+{"request": "The lights go out. Roll 2d10 + 2 when you're ready", "accepted":  ["2d10 + 2"], "category":  "wordy"}
+{"request": "Roll Act Under Pressure. That's 2d10 plus your coolness, 1", "accepted":  ["2d10 + 1"], "category":  "wordy"}
+{"request": "Okay, I need 4d8 from you. Lose the highest", "accepted":  ["4d8dh1", "4d8kl3"], "category":  "wordy"}
+{"request": "Something moves behind you. Give me a d twenty minus 2 for the dark", "accepted":  ["1d20 - 2"], "category":  "wordy"}
+{"request": "Roll Drop Your Guard. That's 2d8 and nothing else", "accepted":  ["2d8"], "category":  "wordy"}
+{"request": "I want 3d12 please, and take off one for your wound", "accepted":  ["3d12 - 1"], "category":  "wordy"}

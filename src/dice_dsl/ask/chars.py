@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-CHARS: str = "abcdefghijklmnopqrstuvwxyz0123456789' ,+-.\t\n"
+CHARS: str = "abcdefghijklmnopqrstuvwxyz0123456789' ,+-.\t\n?!"
 SEPARATOR: str = "\t"
 END: str = "\n"
 SEPARATOR_ID: int = CHARS.index(SEPARATOR)

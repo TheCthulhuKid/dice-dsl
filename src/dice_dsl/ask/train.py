@@ -13,6 +13,7 @@ from dice_dsl.ask.model import DiceModel, ModelConfig
 from dice_dsl.corpus.dataset import Pair, read_pairs
 
 TARGET_PADDING = -100
+SEED = 42
 
 
 @dataclass(frozen=True)
@@ -134,6 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(device)
 
+    torch.manual_seed(SEED)
     model_config = ModelConfig()
     model = DiceModel(model_config).to(device)
     train_config = TrainConfig(steps=args.steps, batch_size=64, learning_rate=3e-4, log_every=100)

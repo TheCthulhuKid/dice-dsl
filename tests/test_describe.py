@@ -40,6 +40,10 @@ def test_a_roll_outside_version_one_raises():
     rng = random.Random(1)
     with pytest.raises(UnsupportedRollError):
         describe(Dice(3, 6, explode=True), rng)
+    # The advantage wording is chosen at random, so one seed could raise by luck.
+    for seed in range(20):
+        with pytest.raises(UnsupportedRollError):
+            describe(Dice(2, 20, explode=True, select=Select("kh", 1)), random.Random(seed))
     with pytest.raises(UnsupportedRollError):
         describe(BinaryOp("+", Dice(1, 20), Dice(1, 6)), rng)
 

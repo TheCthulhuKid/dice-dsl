@@ -13,7 +13,7 @@ from dice_dsl.ask.translate import (
     greedy,
     translate,
 )
-from dice_dsl.lang.parser import parse
+from dice_dsl.lang.parser import MAX_DICE, parse
 
 
 def scripted(answer: str) -> NextId:
@@ -56,6 +56,11 @@ def test_good_text_gives_its_tree():
 def test_text_that_does_not_parse_raises():
     with pytest.raises(TranslationError):
         translate("roll four d6", scripted("4d\n"))
+
+
+def test_an_answer_over_the_ceiling_raises():
+    with pytest.raises(TranslationError):
+        translate("roll a mountain of d6", scripted(f"{MAX_DICE + 1}d6\n"))
 
 
 def test_a_request_too_long_for_the_model_raises():

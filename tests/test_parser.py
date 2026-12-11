@@ -1,7 +1,7 @@
 import pytest
 
 from dice_dsl.lang.ast import BinaryOp, Dice, Negate, Number, Select
-from dice_dsl.lang.parser import MAX_DICE, parse
+from dice_dsl.lang.parser import MAX_DICE, MAX_SIDES, parse
 from dice_dsl.lang.tokens import DiceSyntaxError
 
 
@@ -52,6 +52,13 @@ def test_too_many_dice_is_rejected_at_the_count():
     with pytest.raises(DiceSyntaxError) as excinfo:
         parse(f"{MAX_DICE + 1}d6")
     assert excinfo.value.pos == 0
+
+
+def test_too_many_sides_is_rejected_at_the_sides():
+    assert parse(f"2d{MAX_SIDES}") == Dice(2, MAX_SIDES)
+    with pytest.raises(DiceSyntaxError) as excinfo:
+        parse(f"2d{MAX_SIDES + 1}")
+    assert excinfo.value.pos == 2
 
 
 def test_one_sided_die_is_rejected_at_the_sides():

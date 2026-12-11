@@ -1,8 +1,14 @@
+import random
+import subprocess
+import sys
+
 import pytest
 
-from dice_dsl.cli import format_error, format_result, main
+from dice_dsl.ask.translate import TranslationError
+from dice_dsl.cli import ask, confirm_at_terminal, format_error, format_result, main
 from dice_dsl.lang.ast import Dice, Select
 from dice_dsl.lang.evaluate import DiceRoll, Die, Result
+from dice_dsl.lang.parser import parse
 from dice_dsl.lang.tokens import DiceSyntaxError
 
 
@@ -68,3 +74,56 @@ def test_roll_without_thresholds_prints_no_outcome(capsys):
     main(["4 * 3"])
 
     assert capsys.readouterr().out == "Total: 12\n"
+
+
+class NoDice:
+    """A random generator that fails the test when a die is rolled."""
+
+    def randint(self, a: int, b: int) -> int:
+        raise AssertionError("a die was rolled")
+
+
+def no_answer(request: str):
+    """A fake translate that has no usable answer."""
+    raise TranslationError("no answer")
+
+
+def test_ask_shows_the_expression_then_rolls_it(capsys):
+    shown = []
+
+    def confirm(expression: str) -> bool:
+        shown.append(expression)
+        return True
+
+    code = ask("four d6, drop the lowest", lambda request: parse("4D6 DL 1"), confirm, random.Random(7))
+
+    assert code == 0
+    assert shown == ["4d6dl1"]
+    assert capsys.readouterr().out.startswith("4d6dl1: ")
+
+
+def test_a_request_that_does_not_translate_exits_with_1(capsys):
+    assert ask("what is for dinner", no_answer, lambda expression: True, NoDice()) == 1
+
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    assert printed.err != ""
+
+
+def test_declining_does_not_roll():
+    assert ask("roll a d6", lambda request: parse("1d6"), lambda expression: False, NoDice()) == 0
+
+
+def test_no_terminal_to_answer_counts_as_declining(monkeypatch):
+    def no_terminal(prompt: str) -> str:
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", no_terminal)
+
+    assert confirm_at_terminal("4d6dl1") is False
+
+
+def test_roll_without_ask_does_not_load_the_framework():
+    script = "import sys; from dice_dsl.cli import main; main(['2d6']); sys.exit('torch' in sys.modules)"
+
+    assert subprocess.run([sys.executable, "-c", script], capture_output=True).returncode == 0

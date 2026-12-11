@@ -1,0 +1,50 @@
+import pytest
+
+from dice_dsl.tables.parser import Entry, Position, Table, TableSyntaxError, parse_tables
+
+WEATHER = """\
+table weather
+  2 | rain
+  1 | fog that costs you an hour
+end
+"""
+
+
+def test_parses_table_name_and_entries():
+    assert parse_tables(WEATHER) == [
+        Table("weather", (Entry(2, "rain"), Entry(1, "fog that costs you an hour")))
+    ]
+
+
+def test_weight_defaults_to_one():
+    (table,) = parse_tables("table street\n  nothing moves\nend\n")
+    assert table.entries == (Entry(1, "nothing moves"),)
+
+
+def test_missing_end_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables(WEATHER + "\ntable street\n  nothing moves\n  a dog barks\n")
+    assert excinfo.value.pos == Position(line=6, column=1)
+
+
+def test_table_inside_a_table_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables("\ntable street\n  nothing moves\n" + WEATHER)
+    assert excinfo.value.pos == Position(line=2, column=1)
+
+
+def test_weight_that_is_not_a_number_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables("table weather\n  many | rain\nend\n")
+    assert excinfo.value.pos == Position(line=2, column=3)
+
+
+def test_entry_outside_a_table_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables(WEATHER + "  nothing moves\n")
+    assert excinfo.value.pos == Position(line=5, column=3)
+
+
+def test_entry_position_is_where_its_text_starts():
+    (table,) = parse_tables(WEATHER)
+    assert table.entries[0].pos == Position(line=2, column=7)

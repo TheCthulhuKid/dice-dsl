@@ -13,6 +13,10 @@ def test_splits_literals_and_braces():
     assert parts[1].pos == Position(line=3, column=18)
 
 
+def test_space_between_braces_is_kept():
+    assert split_template("{1d6} {weather}", START) == (Brace("1d6"), Literal(" "), Brace("weather"))
+
+
 def test_unclosed_brace_is_an_error():
     with pytest.raises(TableSyntaxError) as excinfo:
         split_template("fog for {1d6 hours", START)

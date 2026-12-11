@@ -72,7 +72,7 @@ Letters can be upper or lower case, and spaces are allowed anywhere between the 
 
 The limits:
 
-- A dice term rolls at least 1 die and at most 100, and a die has at least 2 sides.
+- A dice term rolls at least 1 die and at most 100, and a die has at least 2 sides and at most 100.
 - A dice term takes one keep or drop, and its number is at least 1 and no more than the number of
   dice written.
 - One die can cause at most 100 extra dice by exploding.
@@ -205,6 +205,33 @@ all         2041/2042 100%  2027/2042  99%
   `validation`. Without it the file is read as held-out lines.
 - `--model` (default `~/models/dice-dsl/model.pt`) is the model to ask.
 - A file of the wrong shape prints one line naming the file and the line, and exits with 1.
+
+## Asking in English
+
+`roll --ask` takes the request in plain English. The trained model turns it into notation, `roll` shows
+that notation in its standard spelling, and it rolls only after you say yes. It needs the `model`
+dependency group and a model made by `train`.
+
+```console
+$ uv run roll --ask "roll four d6 drop the lowest" --seed 7
+cuda
+Roll 4d6dl1? [y/N] y
+4d6dl1: 3 (2) 4 6
+Total: 13
+```
+
+- Read the expression before you answer. The model can be wrong and still write valid notation, and
+  after the roll a wrong expression looks like any other result.
+- Only `y` or `yes` rolls. Anything else, plain Enter included, rolls nothing and exits with 0. So
+  does running it with no terminal to answer.
+- A request the model cannot turn into notation prints the reason to standard error and exits with 1.
+  That covers a request over 95 characters, a character the model does not know (letters, digits,
+  space and `' , + - .` are known, so a `?` is not), and an answer that is not valid notation or
+  breaks a limit.
+- `--model` (default `~/models/dice-dsl/model.pt`) is the model to ask. `--seed` and `--thresholds`
+  work as without `--ask`.
+- The model always picks its most likely answer, so asking again gives the same expression.
+- `roll` without `--ask` does not load PyTorch and works without the `model` group.
 
 ## Development
 

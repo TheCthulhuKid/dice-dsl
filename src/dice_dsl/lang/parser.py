@@ -9,6 +9,7 @@ SELECTORS: list[TokenKind] = [
 ]
 
 MAX_DICE = 100
+MAX_SIDES = 100
 
 
 class _Parser:
@@ -78,7 +79,10 @@ class _Parser:
         self.advance()
         if not self.at(TokenKind.NUMBER):
             raise self.error("Expected a number of sides after 'd', as in 2d6")
-        sides = self.at_least(self.advance(), minimum=2, what="The number of sides")
+        sides_token = self.advance()
+        sides = self.at_least(sides_token, minimum=2, what="The number of sides")
+        if sides > MAX_SIDES:
+            raise self.error(f"Expected {MAX_SIDES} or fewer sides. Received {sides}", sides_token)
         explode = self.accept(TokenKind.EXPLODE)
         select = self.selector(count)
         return Dice(count=count, sides=sides, explode=explode, select=select)

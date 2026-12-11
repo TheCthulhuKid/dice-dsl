@@ -1,18 +1,15 @@
 import argparse
 import sys
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
 from dice_dsl.ask.train import DEFAULT_MODEL_PATH, load_model, pick_device
-from dice_dsl.ask.translate import TranslationError, greedy, translate
+from dice_dsl.ask.translate import Translate, TranslationError, greedy, translate
 from dice_dsl.corpus.dataset import HeldOutError, HeldOutLine, Pair, PairError, load_held_out, read_pairs
 from dice_dsl.corpus.scoring import Score, score_tree
-from dice_dsl.lang.ast import Expr
-
-type Translate = Callable[[str], Expr]
 
 
 @dataclass(frozen=True)

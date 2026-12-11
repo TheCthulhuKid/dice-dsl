@@ -4,14 +4,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import torch
-from torch import Tensor
-from torch.nn.functional import cross_entropy
-from torch.nn.utils.rnn import pad_sequence
+lazy import torch
+lazy from torch import Tensor
+lazy from torch.nn.functional import cross_entropy
+lazy from torch.nn.utils.rnn import pad_sequence
 
 from dice_dsl.ask.chars import SEPARATOR_ID, encode_pair
-from dice_dsl.ask.model import DiceModel, ModelConfig
 from dice_dsl.corpus.dataset import Pair, read_pairs
+lazy from dice_dsl.ask.model import DiceModel, ModelConfig
 
 TARGET_PADDING = -100
 SEED = 42

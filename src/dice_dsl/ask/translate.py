@@ -1,15 +1,17 @@
 from collections.abc import Callable, Sequence
 
-import torch
+lazy import torch
 
 from dice_dsl.ask.chars import END_ID, SEPARATOR, UnknownCharacterError, decode, encode
-from dice_dsl.ask.model import DiceModel
 from dice_dsl.lang.ast import Expr
 from dice_dsl.lang.parser import parse
 from dice_dsl.lang.tokens import DiceSyntaxError
+lazy from dice_dsl.ask.model import DiceModel
 
 MAX_ANSWER_LENGTH: int = 32
 MAX_REQUEST_LENGTH: int = 95
+
+type Translate = Callable[[str], Expr]
 
 
 class TranslationError(Exception): ...

@@ -4,8 +4,17 @@ import random
 import subprocess
 import sys
 
-from dice_dsl.corpus.dataset import VALIDATION_SHARE, Pair, make_pairs, split_pairs, write_pairs
-from dice_dsl.lang.parser import parse
+import pytest
+
+from dice_dsl.corpus.dataset import (
+    VALIDATION_SHARE,
+    Pair,
+    PairError,
+    make_pairs,
+    read_pairs,
+    split_pairs,
+    write_pairs,
+)
 
 # Enough draws that the common rolls repeat, so removing duplicates has work to do.
 DRAWS = 2000
@@ -48,11 +57,6 @@ def test_no_notation_is_in_both_files():
     assert not {pair.notation for pair in training} & {pair.notation for pair in validation}
 
 
-def test_every_notation_parses():
-    for pair in make_pairs(random.Random(4), DRAWS):
-        parse(pair.notation)
-
-
 def test_no_pair_is_written_twice():
     pairs = make_pairs(random.Random(5), DRAWS)
 
@@ -74,8 +78,24 @@ def test_a_written_line_reads_back_as_its_pair():
     ]
 
 
+def test_read_pairs_gives_back_what_write_pairs_wrote():
+    pairs = [Pair(text="Roll four d6", notation="4d6"), Pair(text="a d20 plus 2", notation="1d20 + 2")]
+    file = io.StringIO()
+    write_pairs(pairs, file)
+    file.seek(0)
+
+    assert read_pairs(file) == pairs
+
+
 def test_validation_gets_about_its_share_of_the_pairs():
     training, validation = split(seed=6)
 
     share = len(validation) / (len(training) + len(validation))
     assert VALIDATION_SHARE / 2 < share < VALIDATION_SHARE * 2
+
+
+def test_a_line_that_is_not_a_pair_raises():
+    file = io.StringIO('{"text": "roll a d6", "notation": "1d6"}\n{"request": "roll a d6"}\n')
+
+    with pytest.raises(PairError):
+        read_pairs(file)

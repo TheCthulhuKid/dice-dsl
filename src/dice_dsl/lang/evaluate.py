@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from operator import add, mul, sub
-from typing import Protocol
+from typing import NamedTuple, Protocol
 
 from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Negate, Number, Select
 
@@ -11,12 +11,18 @@ OPERATIONS: dict[str, Callable[[int, int], int]] = {
     "*": mul,
 }
 MAX_EXPLOSIONS = 100
-# (drop from high, to keep)
-SELECTORS: dict[str, tuple[bool, bool]] = {
-    "kh": (False, True),
-    "kl": (True, True),
-    "dh": (True, False),
-    "dl": (False, False),
+
+
+class DropRule(NamedTuple):
+    from_high: bool
+    count_is_kept: bool
+
+
+DROP_RULES: dict[str, DropRule] = {
+    "kh": DropRule(from_high=False, count_is_kept=True),
+    "kl": DropRule(from_high=True, count_is_kept=True),
+    "dh": DropRule(from_high=True, count_is_kept=False),
+    "dl": DropRule(from_high=False, count_is_kept=False),
 }
 
 
@@ -56,9 +62,9 @@ def _roll_one(sides: int, explode: bool, rng: Rng) -> list[Die]:
 def _mark_dropped(rolled: list[Die], select: Select | None) -> list[Die]:
     if select is None:
         return rolled
-    from_high, is_keep = SELECTORS[select.kind]
-    how_many = len(rolled) - select.count if is_keep else select.count
-    order = sorted(range(len(rolled)), key=lambda i: rolled[i].value, reverse=from_high)
+    rule = DROP_RULES[select.kind]
+    how_many = len(rolled) - select.count if rule.count_is_kept else select.count
+    order = sorted(range(len(rolled)), key=lambda i: rolled[i].value, reverse=rule.from_high)
     to_drop = set(order[:how_many])
     return [replace(die, dropped=True) if index in to_drop else die for index, die in enumerate(rolled)]
 

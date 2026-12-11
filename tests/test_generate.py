@@ -33,7 +33,7 @@ def test_every_version_one_feature_turns_up():
     assert {term.sides for term in dice} == set(SIDES)
     assert {term.select.kind for term in dice if term.select} == {"kh", "kl", "dh", "dl"}
     assert {roll.op for roll in made if isinstance(roll, BinaryOp)} == {"+", "-"}
-    assert any(roll == Dice(roll.count, roll.sides) for roll in made if isinstance(roll, Dice))
+    assert any(isinstance(roll, Dice) and roll.select is None for roll in made)
 
 
 def test_generated_rolls_stay_inside_version_one():

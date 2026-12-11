@@ -1,6 +1,6 @@
 import random
 
-from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
+from dice_dsl.lang.ast import SELECT_KINDS, BinaryOp, Dice, Expr, Number, Select
 
 SIDES: tuple[int, ...] = (4, 6, 8, 10, 12, 20, 100)
 COUNT_WEIGHTS: tuple[int, ...] = (10, 10, 8, 8, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1)
@@ -30,7 +30,7 @@ def _random_dice(rng: random.Random) -> Dice:
 def _random_select(rng: random.Random, dice_count: int) -> Select | None:
     if rng.random() > SELECT_CHANCE or dice_count == 1:
         return None
-    kind = rng.choice(["kh", "kl", "dh", "dl"])
+    kind = rng.choice(SELECT_KINDS)
     possible = range(1, dice_count)
     weights = [1 / number**2 for number in possible]
     (count,) = rng.choices(possible, weights=weights)

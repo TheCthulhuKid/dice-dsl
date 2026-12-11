@@ -3,7 +3,8 @@ import re
 
 import pytest
 
-from dice_dsl.corpus.describe import UnsupportedRollError, describe, number_word
+from dice_dsl.ask.translate import MAX_REQUEST_LENGTH
+from dice_dsl.corpus.describe import UnsupportedRollError, _with_typo, describe, number_word
 from dice_dsl.corpus.generate import random_roll
 from dice_dsl.lang.ast import BinaryOp, Dice, Expr, Number, Select
 
@@ -15,6 +16,11 @@ ROLL_NUMBERS = {"5": "five", "8": "eight", "2": "two", "3": "three"}
 def sentences(roll: Expr, seed: int) -> list[str]:
     rng = random.Random(seed)
     return [describe(roll, rng) for _ in range(200)]
+
+
+def words(roll: Expr, seed: int) -> set[str]:
+    """Return every whole word said of a roll, so "disadvantage" does not count as "advantage"."""
+    return {word for sentence in sentences(roll, seed) for word in re.findall(r"[a-z]+", sentence.lower())}
 
 
 def test_number_words_are_right():
@@ -34,6 +40,10 @@ def test_a_roll_outside_version_one_raises():
     rng = random.Random(1)
     with pytest.raises(UnsupportedRollError):
         describe(Dice(3, 6, explode=True), rng)
+    # The advantage wording is chosen at random, so one seed could raise by luck.
+    for seed in range(20):
+        with pytest.raises(UnsupportedRollError):
+            describe(Dice(2, 20, explode=True, select=Select("kh", 1)), random.Random(seed))
     with pytest.raises(UnsupportedRollError):
         describe(BinaryOp("+", Dice(1, 20), Dice(1, 6)), rng)
 
@@ -47,13 +57,6 @@ def test_every_sentence_names_every_number_in_the_roll():
         said = re.findall(r"[a-z]+|\d+", sentence.lower())
         for digits, word in ROLL_NUMBERS.items():
             assert digits in said or word in said, f"{digits} is missing from: {sentence}"
-
-
-def test_every_generated_roll_can_be_described():
-    rng = random.Random(5)
-    for _ in range(500):
-        roll = random_roll(rng)
-        assert describe(roll, rng).strip(), roll
 
 
 def test_no_sentence_means_two_different_rolls():
@@ -76,3 +79,30 @@ def test_every_number_is_said_both_as_a_digit_and_as_a_word():
     }
     for digits, word in ROLL_NUMBERS.items():
         assert digits in said and word in said, f"{digits} / {word}"
+
+
+def test_an_advantage_roll_is_sometimes_called_advantage():
+    assert "advantage" in words(Dice(2, 20, select=Select("kh", 1)), seed=9)
+    assert "disadvantage" in words(Dice(4, 12, select=Select("kl", 3)), seed=9)
+
+
+def test_a_roll_without_the_advantage_shape_is_never_called_advantage():
+    keeps_too_few = Dice(4, 6, select=Select("kh", 1))
+
+    assert not {"advantage", "disadvantage"} & (words(ROLL, seed=10) | words(keeps_too_few, seed=10))
+
+
+def test_a_typo_never_changes_a_number():
+    sentence = "roll 4d100 drop the lowest 2 and add 13"
+    misspelt = [_with_typo(sentence, random.Random(seed)) for seed in range(200)]
+
+    assert any(text != sentence for text in misspelt)
+    for text in misspelt:
+        assert re.findall(r"\d+", text) == ["4", "100", "2", "13"], text
+
+
+def test_every_sentence_fits_the_request_cap():
+    rng = random.Random(11)
+    for _ in range(5000):
+        sentence = describe(random_roll(rng), rng)
+        assert len(sentence) <= MAX_REQUEST_LENGTH, sentence

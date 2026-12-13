@@ -1,6 +1,9 @@
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from dice_dsl.tables.errors import Position, TableSyntaxError
+from dice_dsl.tables.template import Part, parse_template
+
 TABLE = "table"
 END = "end"
 SEPARATOR = "|"
@@ -9,25 +12,9 @@ type Line = tuple[int, str]
 
 
 @dataclass(frozen=True)
-class Position:
-    line: int
-    column: int
-
-
-class TableSyntaxError(Exception):
-    message: str
-    pos: Position
-
-    def __init__(self, message: str, pos: Position) -> None:
-        super().__init__(message)
-        self.message = message
-        self.pos = pos
-
-
-@dataclass(frozen=True)
 class Entry:
     weight: int
-    text: str
+    parts: tuple[Part, ...]
     pos: Position = field(compare=False, default=Position(1, 1))
 
 
@@ -56,20 +43,20 @@ def _header(raw: str, line_no: int) -> tuple[str, Position]:
 
 def _entry(raw: str, line_no: int) -> Entry:
     before, sep, after = raw.partition(SEPARATOR)
+    raw_pos = Position(line_no, _column(raw))
     if not sep:
-        return Entry(1, raw.strip(), Position(line_no, _column(raw)))
+        return Entry(weight=1, parts=parse_template(raw.strip(), raw_pos), pos=raw_pos)
     text_pos = Position(line_no, len(raw) - len(after.lstrip()) + 1)
     weight_text = before.strip()
-    weight_pos = Position(line_no, _column(raw))
     if not weight_text.isdecimal():
-        raise TableSyntaxError("A numeric weight was expected", weight_pos)
+        raise TableSyntaxError("A numeric weight was expected", raw_pos)
     weight = int(weight_text)
     if weight == 0:
-        raise TableSyntaxError("A weight must be greater than 0", weight_pos)
+        raise TableSyntaxError("A weight must be greater than 0", raw_pos)
     text = after.strip()
     if not text:
         raise TableSyntaxError("A text was expected for the entry", text_pos)
-    return Entry(weight=weight, text=text, pos=text_pos)
+    return Entry(weight=weight, parts=parse_template(text, text_pos), pos=text_pos)
 
 
 def _table(name: str, pos: Position, lines: Iterator[Line]) -> Table:

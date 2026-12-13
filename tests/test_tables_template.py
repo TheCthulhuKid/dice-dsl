@@ -1,7 +1,8 @@
 import pytest
 
-from dice_dsl.tables.parser import Position, TableSyntaxError
-from dice_dsl.tables.template import Brace, Literal, split_template
+from dice_dsl.lang.ast import BinaryOp, Dice, Number
+from dice_dsl.tables.errors import Position, TableSyntaxError
+from dice_dsl.tables.template import Brace, DicePart, Literal, parse_template, split_template
 
 START = Position(line=3, column=7)
 
@@ -27,3 +28,19 @@ def test_stray_closing_brace_is_an_error():
     with pytest.raises(TableSyntaxError) as excinfo:
         split_template("fog for 1d6} hours", START)
     assert excinfo.value.pos == Position(line=3, column=18)
+
+
+def test_dice_in_braces_is_parsed():
+    dogs = DicePart(BinaryOp("+", Dice(1, 4), Number(1)))
+
+    assert parse_template("a pack of {1d4+1} stray dogs", START) == (
+        Literal("a pack of "),
+        dogs,
+        Literal(" stray dogs"),
+    )
+
+
+def test_dice_error_reports_position_in_the_table_file():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_template("fog for {2d6kh5} hours", START)
+    assert excinfo.value.pos == Position(line=3, column=21)

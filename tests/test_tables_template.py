@@ -2,7 +2,7 @@ import pytest
 
 from dice_dsl.lang.ast import BinaryOp, Dice, Number
 from dice_dsl.tables.errors import Position, TableSyntaxError
-from dice_dsl.tables.template import Brace, DicePart, Literal, parse_template, split_template
+from dice_dsl.tables.template import Brace, DicePart, Literal, TableRef, parse_template, split_template
 
 START = Position(line=3, column=7)
 
@@ -38,6 +38,20 @@ def test_dice_in_braces_is_parsed():
         dogs,
         Literal(" stray dogs"),
     )
+
+
+def test_a_name_in_braces_is_a_table_reference():
+    parts = parse_template("{weather}, and the street is empty", START)
+
+    assert parts == (TableRef("weather"), Literal(", and the street is empty"))
+    assert parts[0].pos == Position(line=3, column=8)
+
+
+def test_spaces_around_a_table_name_are_ignored():
+    (ref,) = parse_template("{ weather }", START)
+
+    assert ref == TableRef("weather")
+    assert ref.pos == Position(line=3, column=9)
 
 
 def test_dice_error_reports_position_in_the_table_file():

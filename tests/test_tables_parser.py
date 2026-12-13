@@ -35,6 +35,12 @@ def test_table_inside_a_table_is_an_error():
     assert excinfo.value.pos == Position(line=2, column=1)
 
 
+def test_table_name_that_reads_as_dice_is_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_tables("table 2nd\n  rain\nend\n")
+    assert excinfo.value.pos == Position(line=1, column=7)
+
+
 def test_weight_that_is_not_a_number_is_an_error():
     with pytest.raises(TableSyntaxError) as excinfo:
         parse_tables("table weather\n  many | rain\nend\n")

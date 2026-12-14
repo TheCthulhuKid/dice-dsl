@@ -1,6 +1,7 @@
 # dice-dsl
 
-A small dice-rolling language with a `roll` command. It is written by hand as a learning project:
+A small dice-rolling language with a `dice-dsl` command, and `roll` as the short name for rolling.
+It is written by hand as a learning project:
 a tokenizer, a recursive descent parser and an evaluator, with no parsing library. A small model,
 trained from nothing on generated sentences, lets you ask for a roll in English (`roll --ask`).
 A second small language, for [random tables](#random-tables), has the dice language inside it.
@@ -18,6 +19,26 @@ The project uses [uv](https://docs.astral.sh/uv/) and Python 3.15.
 ```sh
 uv sync
 uv run roll "4d6dl1 + 2"
+```
+
+Everything is one command, `dice-dsl`, with a subcommand for each job. `roll` is `dice-dsl roll` under
+a short name, with the same options and the same dice.
+
+```console
+$ uv run dice-dsl --help
+Usage: dice-dsl [OPTIONS] COMMAND [ARGS]...
+
+  Dice-rolling tools. Each command below has a --help of its own.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  make-data  Generate training pairs and write them as train.jsonl and...
+  measure    Ask the model every request in a file, and print how many...
+  roll       Roll dice written in dice notation, or with --ask in plain...
+  table      Roll on a random table from a table file.
+  train      Train the model on the generated pairs and save it.
 ```
 
 `--seed` takes a whole number and makes the same dice come up every time:
@@ -48,10 +69,10 @@ Put the expression in quotes so the shell passes it on as one piece.
   uv run roll '4d6!dl1'
   ```
 
-- **Put `--` first when the expression starts with `-(`.** Otherwise it is taken for an option.
+- **An expression may start with a minus.** It is not taken for an option, so no `--` is needed.
 
   ```sh
-  uv run roll -- '-(2d6)'
+  uv run roll '-(2d6)'
   ```
 
 ## Syntax
@@ -116,15 +137,15 @@ $ roll '4d6dl1!'
 
 ## Random tables
 
-`roll-table` rolls on a table from a table file. An entry can roll dice and can roll on another table.
+`dice-dsl table` rolls on a table from a table file. An entry can roll dice and can roll on another table.
 
 ```console
-$ roll-table examples/city.tbl encounter --seed 7
+$ dice-dsl table examples/city.tbl encounter --seed 7
 a watchman who wants 6 coins, or else a chase through the market in rain
 ```
 
 ```sh
-uv run roll-table examples/city.tbl encounter
+uv run dice-dsl table examples/city.tbl encounter
 ```
 
 It takes the file, then the name of the table to roll on. `--seed` works as it does for `roll`.
@@ -172,7 +193,7 @@ with a caret under the problem. A misspelt table name comes with the closest nam
 loop with the tables that form it.
 
 ```console
-$ roll-table city.tbl weather
+$ dice-dsl table city.tbl weather
 city.tbl:4:50: Unknown table reference
   2 | a watchman who wants {2d6} coins, or else {truoble}
                                                  ^
@@ -184,8 +205,8 @@ that cannot be read or a table name that is not in the file; that message lists 
 
 ## Making training data
 
-`make-data` writes pairs of an English sentence and the notation it means, for training a model later.
-Each line of a file is one JSON object:
+`dice-dsl make-data` writes pairs of an English sentence and the notation it means, for training a
+model later. Each line of a file is one JSON object:
 
 ```json
 {"text": "D 6, 4 of 'em throw the lowest away", "notation": "4d6dl1"}
@@ -194,7 +215,7 @@ Each line of a file is one JSON object:
 ```
 
 ```console
-$ uv run make-data
+$ uv run dice-dsl make-data
 Training pairs: 37572
 Validation pairs: 2937
 ```
@@ -235,11 +256,11 @@ every notation accepted for it, and a category:
 
 ## Training the model
 
-`train` teaches a small model, from nothing, to turn the English of a pair into its notation. It reads
-the files `make-data` wrote and needs the `model` dependency group (see Development).
+`dice-dsl train` teaches a small model, from nothing, to turn the English of a pair into its notation.
+It reads the files `make-data` wrote and needs the `model` dependency group (see Development).
 
 ```console
-$ uv run train --steps 3000
+$ uv run dice-dsl train --steps 3000
 cuda
 step   100  training 1.1475  validation 1.1405
 ...
@@ -258,11 +279,11 @@ step  3000  training 0.0102  validation 0.0050
 
 ## Measuring the model
 
-`measure` asks the trained model every request in a file and prints a table: how many answers parse,
-and how many have the tree of an accepted answer. It needs the `model` dependency group too.
+`dice-dsl measure` asks the trained model every request in a file and prints a table: how many answers
+parse, and how many have the tree of an accepted answer. It needs the `model` dependency group too.
 
 ```console
-$ uv run measure heldout/look.jsonl
+$ uv run dice-dsl measure heldout/look.jsonl
 cuda
 category          parsed         matched
 natural       12/12 100%       9/12  75%
@@ -271,14 +292,14 @@ game          12/12 100%       7/12  58%
 typos         11/12  92%      10/12  83%
 wordy         11/12  92%       2/12  17%
 all           58/60  97%      38/60  63%
-$ uv run measure data/validation.jsonl --pairs
+$ uv run dice-dsl measure data/validation.jsonl --pairs
 cuda
 category            parsed         matched
 validation  2930/2937 100%  2843/2937  97%
 all         2930/2937 100%  2843/2937  97%
 ```
 
-- The first line printed is the device, on standard error, so `measure FILE > table.txt` saves only the
+- The first line printed is the device, on standard error, so `dice-dsl measure FILE > table.txt` saves only the
   table: one row per category and a last row, `all`, for the file.
 - Each cell is a count and a whole percentage, such as `4/6  67%`. A category has twelve lines in
   `look.jsonl` and six in `score.jsonl`, so read the counts: one line is 8 points or 17.
@@ -423,8 +444,9 @@ uv sync --locked --group dev --group model
 ```
 
 The code is in `src/dice_dsl/`, in one package per concern: `lang/` is the dice language, `corpus/` makes and
-scores the training data, `ask/` is for the model, `tables/` is the table language with its `roll-table` command, and `cli.py` is
-the `roll` command.
+scores the training data, `ask/` is for the model and `tables/` is the table language. `main.py` is the
+`dice-dsl` command; each subcommand is declared with [click](https://click.palletsprojects.com/) in the
+module that holds its logic, and is imported only when it is run.
 
 | Module | Job |
 |---|---|
@@ -434,7 +456,8 @@ the `roll` command.
 | `lang/evaluate.py` | Rolls a tree with a random generator that is passed in. |
 | `lang/printer.py` | Turns a tree back into its standard spelling. |
 | `lang/thresholds.py` | Names a total as fail, partial or success. |
-| `cli.py` | The `roll` command: reads the arguments and prints the result or the error. |
+| `main.py` | The `dice-dsl` command: a table of its subcommands by name, each imported when it is asked for. |
+| `cli.py` | The `roll` command, also `dice-dsl roll`: reads the arguments and prints the result or the error. |
 | `corpus/generate.py` | Makes random rolls, weighted towards the ones people make. |
 | `corpus/describe.py` | Says a roll in English, in one of several wordings. |
 | `corpus/phrases.py` | The wordings `describe` chooses from, and how often it takes each kind. |
@@ -450,4 +473,4 @@ the `roll` command.
 | `tables/template.py` | Splits an entry's text into plain text, dice and table references, and parses the dice. |
 | `tables/resolve.py` | Checks the whole file before any roll: names used twice, unknown references and cycles. |
 | `tables/roll.py` | Picks an entry by weight and fills in its dice and its references. |
-| `tables/cli.py` | The `roll-table` command: reads the file and prints the roll or the error. |
+| `tables/cli.py` | The `table` command: reads the file and prints the roll or the error. |

@@ -1,6 +1,9 @@
-import pytest
+from typing import NamedTuple
 
-from dice_dsl.ask.measure import Result, Tally, by_category, format_table, main, measure, tally
+import pytest
+from click.testing import CliRunner
+
+from dice_dsl.ask.measure import Result, Tally, by_category, format_table, measure, measure_command, tally
 from dice_dsl.ask.model import DiceModel, ModelConfig
 from dice_dsl.ask.train import save_model
 from dice_dsl.ask.translate import TranslationError
@@ -36,15 +39,20 @@ def model_file(tmp_path):
     return path
 
 
+class Printed(NamedTuple):
+    out: str
+    err: str
+
+
 @pytest.fixture
-def run(tmp_path, model_file, capsys):
+def run(tmp_path, model_file):
     """Run the command on a file with the given text; return the exit code and what was printed."""
 
-    def run_measure(text: str, *flags: str):
+    def run_measure(text: str, *flags: str) -> tuple[int, Printed]:
         file = tmp_path / "requests.jsonl"
         file.write_text(text)
-        code = main([str(file), "--model", str(model_file), *flags])
-        return code, capsys.readouterr()
+        result = CliRunner().invoke(measure_command, [str(file), "--model", str(model_file), *flags])
+        return result.exit_code, Printed(result.stdout, result.stderr)
 
     return run_measure
 
@@ -120,3 +128,9 @@ def test_a_held_out_file_with_the_pairs_flag_fails_with_a_message(run):
 
     assert code == 1
     assert len(printed.err.splitlines()) == 1
+
+
+def test_a_file_of_the_wrong_shape_is_named_by_its_path(run, tmp_path):
+    code, printed = run(PAIRS)
+
+    assert printed.err.startswith(f"{tmp_path / 'requests.jsonl'}:")

@@ -1,8 +1,8 @@
-import argparse
 import random
 import sys
-from collections.abc import Sequence
 from pathlib import Path
+
+import click
 
 from dice_dsl.tables.errors import CycleError, TableSyntaxError, UnknownTableError
 from dice_dsl.tables.parser import parse_tables
@@ -36,50 +36,33 @@ def format_error(path: Path, source: str, error: TableSyntaxError) -> str:
     return "\n".join(lines)
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    arg_parser = argparse.ArgumentParser(
-        prog="roll-table",
-        description="Roll on a random table from a table file, "
-        "for example 'roll-table examples/city.tbl encounter'.",
-    )
-    arg_parser.add_argument("file", type=Path, help="The table file to read.")
-    arg_parser.add_argument("table", help="The name of the table in that file to roll on.")
-    arg_parser.add_argument(
-        "--seed", type=int, help="A whole number that makes the same roll come up every time."
-    )
-    return arg_parser
+@click.command("table")
+@click.argument("file", type=click.Path(path_type=Path), help="The table file to read.")
+@click.argument("table", help="The name of the table in that file to roll on.")
+@click.option("--seed", type=int, help="A whole number that makes the same roll come up every time.")
+@click.pass_context
+def table_command(ctx: click.Context, file: Path, table: str, seed: int | None) -> None:
+    """Roll on a random table from a table file.
 
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the `roll-table` command and return its exit code.
-
-    roll-table [--seed N] FILE TABLE
-
-    0 is a roll, printed as one line. 1 is a file that cannot be read, or a table name that is not
-    in the file. 2 is a broken file: nothing is rolled, also when the mistake is in another table
-    than the one asked for. Every error goes to stderr. Reads the command line when `argv` is None.
-    Bad options exit with 2 through `argparse`.
+    Exit codes: 0 is a roll, printed as one line. 1 is a file that cannot be read, or a table
+    name that is not in the file. 2 is a broken file: nothing is rolled, also when the mistake
+    is in another table than the one asked for. Every error goes to stderr.
     """
-    arg_parser = _build_parser()
-    args = arg_parser.parse_args(argv)
-    path = args.file
-    table_name = args.table
     try:
-        source = path.read_text(encoding="utf-8")
+        source = file.read_text(encoding="utf-8")
     except OSError as error:
         print(error, file=sys.stderr)
-        return 1
+        ctx.exit(1)
     try:
         lookup = resolve(parse_tables(source))
     except TableSyntaxError as error:
-        print(format_error(path, source, error), file=sys.stderr)
-        return 2
-    if table_name not in lookup:
+        print(format_error(file, source, error), file=sys.stderr)
+        ctx.exit(2)
+    if table not in lookup:
         print(
-            f"The table {table_name} was not found in the file {path}. Tables: {', '.join(lookup)}",
+            f"The table {table} was not found in the file {file}. Tables: {', '.join(lookup)}",
             file=sys.stderr,
         )
-        return 1
-    rng = random.Random(args.seed)
-    print(roll(lookup[table_name], lookup, rng))
-    return 0
+        ctx.exit(1)
+    rng = random.Random(seed)
+    print(roll(lookup[table], lookup, rng))

@@ -21,7 +21,15 @@ class UnknownTableError(TableSyntaxError):
     name: str
     suggestion: str | None
 
-    def __init__(self, message: str, pos: Position, name: str, suggestion: str | None = None):
+    def __init__(self, message: str, pos: Position, name: str, suggestion: str | None = None) -> None:
         super().__init__(message, pos)
         self.name = name
         self.suggestion = suggestion
+
+
+class CycleError(TableSyntaxError):
+    path: tuple[str, ...]
+
+    def __init__(self, message: str, pos: Position, path: tuple[str, ...]) -> None:
+        super().__init__(message, pos)
+        self.path = path

@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from dice_dsl.tables.errors import Position
 from dice_dsl.tables.parser import Entry, Table, check_entries, check_name, check_weight, entry_parts
+from dice_dsl.tables.resolve import resolve
 
 type Row = tuple[int, str]
 
@@ -23,3 +24,15 @@ def build_table(name: str, rows: Sequence[Row]) -> Table:
         entries.append(Entry(weight=weight, parts=entry_parts(text.strip(), pos=row_pos), pos=row_pos))
     check_entries(entries, start)
     return Table(name, tuple(entries))
+
+
+def add_table(tables: Sequence[Table], new_table: Table) -> list[Table]:
+    """Return a new list of the tables with `new_table` at its end, after `resolve` has accepted them.
+
+    Raises what `resolve` raises: `TableSyntaxError` for a name one of the tables already has, and
+    `UnknownTableError` or `CycleError` for a reference in the new table that leads nowhere or back
+    to the table itself. `tables` is left as it was.
+    """
+    combined = [*tables, new_table]
+    resolve(combined)
+    return combined

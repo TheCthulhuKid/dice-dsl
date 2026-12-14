@@ -1,10 +1,12 @@
 import pytest
 
 from dice_dsl.lang.ast import Dice
-from dice_dsl.tables.builder import build_table
+from dice_dsl.tables.builder import add_table, build_table
 from dice_dsl.tables.errors import Position, TableSyntaxError
 from dice_dsl.tables.parser import Entry, Table
 from dice_dsl.tables.template import DicePart, Literal, TableRef
+
+WEATHER = Table("weather", (Entry(1, (Literal("rain"),)),))
 
 
 def test_builds_a_table_from_a_name_and_rows():
@@ -24,3 +26,14 @@ def test_a_row_with_a_broken_brace_is_refused():
     with pytest.raises(TableSyntaxError) as excinfo:
         build_table("rumour", [(1, "rain"), (2, "toll in {1d4 days")])
     assert excinfo.value.pos == Position(line=2, column=9)
+
+
+def test_added_table_may_refer_to_an_existing_one():
+    rumour = Table("rumour", (Entry(1, (TableRef("weather"), Literal(" is coming"))),))
+
+    assert add_table([WEATHER], rumour) == [WEATHER, rumour]
+
+
+def test_a_table_name_already_in_the_file_is_refused():
+    with pytest.raises(TableSyntaxError):
+        add_table([WEATHER], Table("weather", (Entry(1, (Literal("fog"),)),)))

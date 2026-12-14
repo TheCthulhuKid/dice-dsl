@@ -3,6 +3,7 @@
 A small dice-rolling language with a `roll` command. It is written by hand as a learning project:
 a tokenizer, a recursive descent parser and an evaluator, with no parsing library. A small model,
 trained from nothing on generated sentences, lets you ask for a roll in English (`roll --ask`).
+A second small language, for [random tables](#random-tables), has the dice language inside it.
 
 ```console
 $ roll "4d6dl1 + 2"
@@ -112,6 +113,74 @@ $ roll '4d6dl1!'
       ^
 '!' goes once, straight after the sides, as in 4d6!dl1
 ```
+
+## Random tables
+
+`roll-table` rolls on a table from a table file. An entry can roll dice and can roll on another table.
+
+```console
+$ roll-table examples/city.tbl encounter --seed 7
+a watchman who wants 6 coins, or else a chase through the market in rain
+```
+
+```sh
+uv run roll-table examples/city.tbl encounter
+```
+
+It takes the file, then the name of the table to roll on. `--seed` works as it does for `roll`.
+
+### Writing a table file
+
+A file holds one or more tables. [examples/city.tbl](examples/city.tbl) has three:
+
+```text
+table encounter
+  3 | a pack of {1d4+1} stray dogs
+  2 | {weather}, and the street is empty
+  2 | a watchman who wants {2d6} coins, or else {trouble}
+  1 | nothing moves
+end
+
+table weather
+  2 | rain
+  1 | fog that costs you {1d6} hours
+end
+
+table trouble
+  2 | a night in the cells
+  1 | a chase through the market in {weather}
+end
+```
+
+- **A table** starts with `table` and its name on one line and ends with `end` on a line of its own.
+  Blank lines and indentation do not matter.
+- **An entry** is one line: a weight, a `|` and the text. The weight is a whole number above zero, and
+  an entry with weight 3 comes up three times as often as one with weight 1. Without a `|` the whole
+  line is the text and the weight is 1.
+- **Dice in braces** are rolled and replaced by their total. Anything `roll` accepts works, as long as
+  it starts with a digit, `(` or `-`: write `{1d6}`, not `{d6}`.
+- **A name in braces** is replaced by a roll on that table. The table may stand further down in the
+  file. A table name therefore cannot start with a digit, `(` or `-`.
+- **Not supported:** braces inside braces, a literal `{` or `}` in the text, and a table that leads
+  back to itself, also when another entry would end the loop.
+
+### Errors in a table file
+
+The whole file is checked before anything is rolled, so a mistake in any table stops the command, not
+only one in the table asked for. The error names the file, the line and the column, and shows the line
+with a caret under the problem. A misspelt table name comes with the closest name in the file, and a
+loop with the tables that form it.
+
+```console
+$ roll-table city.tbl weather
+city.tbl:4:50: Unknown table reference
+  2 | a watchman who wants {2d6} coins, or else {truoble}
+                                                 ^
+Did you mean 'trouble'?
+```
+
+Errors go to standard error. The exit code is 2 for a broken file or a bad option, and 1 for a file
+that cannot be read or a table name that is not in the file; that message lists the tables that are.
 
 ## Making training data
 
@@ -354,7 +423,8 @@ uv sync --locked --group dev --group model
 ```
 
 The code is in `src/dice_dsl/`, in one package per concern: `lang/` is the dice language, `corpus/` makes and
-scores the training data, `ask/` is for the model, and `cli.py` is the `roll` command.
+scores the training data, `ask/` is for the model, `tables/` is the table language with its `roll-table` command, and `cli.py` is
+the `roll` command.
 
 | Module | Job |
 |---|---|
@@ -375,3 +445,9 @@ scores the training data, `ask/` is for the model, and `cli.py` is the `roll` co
 | `ask/train.py` | The `train` command: batches, the loss on the answer, the loop, saving and loading. |
 | `ask/translate.py` | Asks a trained model for a notation one character at a time and parses the answer into a tree. |
 | `ask/measure.py` | The `measure` command: runs a file of requests through the model and counts what parses and matches. |
+| `tables/errors.py` | A position as line and column, and the errors a table file can have. |
+| `tables/parser.py` | Reads a table file line by line into tables and their weighted entries. |
+| `tables/template.py` | Splits an entry's text into plain text, dice and table references, and parses the dice. |
+| `tables/resolve.py` | Checks the whole file before any roll: names used twice, unknown references and cycles. |
+| `tables/roll.py` | Picks an entry by weight and fills in its dice and its references. |
+| `tables/cli.py` | The `roll-table` command: reads the file and prints the roll or the error. |

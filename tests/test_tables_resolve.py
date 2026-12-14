@@ -1,6 +1,6 @@
 import pytest
 
-from dice_dsl.tables.errors import Position, TableSyntaxError, UnknownTableError
+from dice_dsl.tables.errors import CycleError, Position, TableSyntaxError, UnknownTableError
 from dice_dsl.tables.parser import Entry, Table
 from dice_dsl.tables.resolve import resolve
 from dice_dsl.tables.template import Literal, Part, TableRef
@@ -35,3 +35,39 @@ def test_duplicate_table_name_is_an_error():
     with pytest.raises(TableSyntaxError) as excinfo:
         resolve([WEATHER, again])
     assert excinfo.value.pos == Position(line=5, column=1)
+
+
+def test_direct_cycle_is_an_error():
+    again = table("again", TableRef("again"))
+
+    with pytest.raises(CycleError) as excinfo:
+        resolve([again])
+    assert excinfo.value.path == ("again", "again")
+
+
+def test_indirect_cycle_names_the_path():
+    north = table("north", TableRef("east"))
+    east = table("east", TableRef("south"))
+    south = table("south", TableRef("north", Position(line=10, column=4)))
+
+    with pytest.raises(CycleError) as excinfo:
+        resolve([north, east, south])
+    assert excinfo.value.path == ("north", "east", "south", "north")
+    assert excinfo.value.pos == Position(line=10, column=4)
+
+
+def test_two_references_to_one_table_are_not_a_cycle():
+    street = table("street", TableRef("weather"))
+    alley = table("alley", TableRef("weather"))
+
+    assert resolve([street, alley, WEATHER]) == {"street": street, "alley": alley, "weather": WEATHER}
+
+
+def test_a_table_leading_into_a_cycle_is_not_in_the_path():
+    street = table("street", TableRef("north"))
+    north = table("north", TableRef("south"))
+    south = table("south", TableRef("north"))
+
+    with pytest.raises(CycleError) as excinfo:
+        resolve([street, north, south])
+    assert excinfo.value.path == ("north", "south", "north")

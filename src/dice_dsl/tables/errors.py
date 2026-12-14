@@ -15,3 +15,13 @@ class TableSyntaxError(Exception):
         super().__init__(message)
         self.message = message
         self.pos = pos
+
+
+class UnknownTableError(TableSyntaxError):
+    name: str
+    suggestion: str | None
+
+    def __init__(self, message: str, pos: Position, name: str, suggestion: str | None = None):
+        super().__init__(message, pos)
+        self.name = name
+        self.suggestion = suggestion

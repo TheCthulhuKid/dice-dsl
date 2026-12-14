@@ -54,6 +54,12 @@ def test_spaces_around_a_table_name_are_ignored():
     assert ref.pos == Position(line=3, column=9)
 
 
+def test_empty_braces_are_an_error():
+    with pytest.raises(TableSyntaxError) as excinfo:
+        parse_template("fog for {} hours", START)
+    assert excinfo.value.pos == Position(line=3, column=16)
+
+
 def test_dice_error_reports_position_in_the_table_file():
     with pytest.raises(TableSyntaxError) as excinfo:
         parse_template("fog for {2d6kh5} hours", START)

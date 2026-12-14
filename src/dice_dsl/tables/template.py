@@ -22,7 +22,13 @@ class DicePart:
     expr: Expr
 
 
-type Part = Literal | DicePart
+@dataclass(frozen=True)
+class TableRef:
+    name: str
+    pos: Position = field(compare=False, default=Position(1, 1))
+
+
+type Part = Literal | DicePart | TableRef
 
 
 def split_template(text: str, start: Position) -> tuple[Literal | Brace, ...]:
@@ -67,11 +73,27 @@ def _dice_brace(brace: Brace) -> DicePart:
         raise TableSyntaxError(error.message, pos) from error
 
 
+def like_dice(raw: str) -> bool:
+    """Return True if a string begins like a dice expression."""
+    return raw[0].isdecimal() or raw.startswith(("-", "("))
+
+
+def _dice_or_ref(brace: Brace) -> DicePart | TableRef:
+    content = brace.content.strip()
+    if not content:
+        raise TableSyntaxError("Braces must contain a name or dice syntax", pos=brace.pos)
+    if like_dice(content):
+        return _dice_brace(brace)
+    col = brace.pos.column + len(brace.content) - len(brace.content.lstrip())
+    tr_pos = Position(line=brace.pos.line, column=col)
+    return TableRef(name=content, pos=tr_pos)
+
+
 def parse_template(text: str, start: Position) -> tuple[Part, ...]:
-    """Return the parts of an entry's text, with the content of every brace parsed as dice.
+    """Return the parts of an entry's text, with the content of every brace parsed as dice or a table ref.
 
     `start` is where the text begins in the table file. Raises `TableSyntaxError` for a broken brace,
     and for dice that do not parse, at the position the mistake has in that file.
     """
     parts = split_template(text, start)
-    return tuple(part if isinstance(part, Literal) else _dice_brace(part) for part in parts)
+    return tuple(part if isinstance(part, Literal) else _dice_or_ref(part) for part in parts)

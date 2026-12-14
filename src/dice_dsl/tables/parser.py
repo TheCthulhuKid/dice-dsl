@@ -2,7 +2,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from dice_dsl.tables.errors import Position, TableSyntaxError
-from dice_dsl.tables.template import Part, parse_template
+from dice_dsl.tables.template import Part, like_dice, parse_template
 
 TABLE = "table"
 END = "end"
@@ -34,10 +34,13 @@ def _column(raw: str) -> int:
 
 
 def _header(raw: str, line_no: int) -> tuple[str, Position]:
-    pos = Position(line_no, _column(raw))
+    pos = Position(line=line_no, column=_column(raw))
     name = raw.strip().removeprefix(TABLE).strip()
     if not name:
         raise TableSyntaxError("A table name expected", pos)
+    if like_dice(name):
+        name_pos = Position(line=pos.line, column=len(raw.rstrip()) - len(name) + 1)
+        raise TableSyntaxError("A table name cannot begin with a digit, '-' or '('", name_pos)
     return name, pos
 
 

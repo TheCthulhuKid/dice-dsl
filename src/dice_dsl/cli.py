@@ -1,8 +1,9 @@
-import argparse
 import random
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from pathlib import Path
+
+import click
 
 from dice_dsl.ask.train import DEFAULT_MODEL_PATH
 from dice_dsl.ask.translate import Translate, TranslationError, load_translate
@@ -82,71 +83,57 @@ def confirm_at_terminal(expression: str) -> bool:
     return answer.strip().lower() in ("y", "yes")
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    arg_parser = argparse.ArgumentParser(
-        prog="roll",
-        description="Roll dice written in dice notation, for example '4d6dl1 + 2', "
-        "or with --ask in plain English.",
-        epilog="If the expression starts with '-(', put -- before it: roll -- '-(2d6)'",
-    )
-    arg_parser.add_argument(
-        "--ask",
-        action="store_true",
-        help="Read the text as plain English, for example 'roll four d6 and drop the lowest'. "
-        "A trained model turns it into notation, which is shown and rolled only after you say yes.",
-    )
-    arg_parser.add_argument(
-        "expression",
-        help="What to roll, in single ('') quotes. NdM rolls N dice with M sides. "
-        "Add ! to roll again on a maximum, "
-        "and kh, kl, dh or dl with a number to keep or drop the highest or lowest dice. "
-        "Use + - * and brackets as usual. With --ask: what to roll, in your own words.",
-    )
-    arg_parser.add_argument(
-        "--thresholds",
-        nargs=2,
-        type=int,
-        metavar=("PARTIAL", "SUCCESS"),
-        help="Provide thresholds for success like for PbtA games. "
-        "Two whole numbers: the partial threshold and success",
-    )
-    arg_parser.add_argument(
-        "--seed", type=int, help="A whole number that makes the same dice come up every time."
-    )
-    arg_parser.add_argument(
-        "--model",
-        type=Path,
-        default=DEFAULT_MODEL_PATH,
-        help=f"With --ask: the file of the trained model. Default is '{DEFAULT_MODEL_PATH}'",
-    )
-    return arg_parser
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run the `roll` command and return its exit code.
-
-    roll [--ask] [--model FILE] [--thresholds P S] [--seed N] TEXT
-
-    0 is a roll, or with `--ask` a no to the question. 1 is a request that does not translate.
-    2 is a mistyped expression. Reads the command line when `argv` is None. Bad options exit with 2
-    through `argparse`.
-    """
-    arg_parser = _build_parser()
-    args = arg_parser.parse_args(argv)
-    rng = random.Random(args.seed)
-    source = args.expression
-    thresholds = args.thresholds
+@click.command("roll", context_settings={"ignore_unknown_options": True})
+@click.argument(
+    "expression",
+    help="What to roll, in single ('') quotes. NdM rolls N dice with M sides. "
+    "Add ! to roll again on a maximum, "
+    "and kh, kl, dh or dl with a number to keep or drop the highest or lowest dice. "
+    "Use + - * and brackets as usual. With --ask: what to roll, in your own words.",
+)
+@click.option(
+    "--ask",
+    "in_english",
+    is_flag=True,
+    help="Read the text as plain English, for example 'roll four d6 and drop the lowest'. "
+    "A trained model turns it into notation, which is shown and rolled only after you say yes.",
+)
+@click.option(
+    "--thresholds",
+    type=(int, int),
+    metavar="PARTIAL SUCCESS",
+    help="Provide thresholds for success like for PbtA games. "
+    "Two whole numbers: the partial threshold and success",
+)
+@click.option("--seed", type=int, help="A whole number that makes the same dice come up every time.")
+@click.option(
+    "--model",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_MODEL_PATH,
+    show_default=True,
+    help="With --ask: the file of the trained model.",
+)
+@click.pass_context
+def roll_command(
+    ctx: click.Context,
+    expression: str,
+    in_english: bool,
+    thresholds: tuple[int, int] | None,
+    seed: int | None,
+    model: Path,
+) -> None:
+    """Roll dice written in dice notation, or with --ask in plain English."""
+    rng = random.Random(seed)
     if thresholds is not None:
         partial_success, success = thresholds
         if success <= partial_success:
-            arg_parser.error("The success threshold must be higher than the partial")
-    if args.ask:
-        translate_request = load_translate(args.model)
-        return ask(source, translate_request, confirm_at_terminal, rng, thresholds)
+            raise click.UsageError("The success threshold must be higher than the partial", ctx)
+    if in_english:
+        translate_request = load_translate(model)
+        ctx.exit(ask(expression, translate_request, confirm_at_terminal, rng, thresholds))
     try:
-        tree = parse(source)
+        tree = parse(expression)
     except DiceSyntaxError as error:
-        print(format_error(source, error), file=sys.stderr)
-        return 2
+        print(format_error(expression, error), file=sys.stderr)
+        ctx.exit(2)
     _roll_and_print(tree, rng, thresholds)
-    return 0

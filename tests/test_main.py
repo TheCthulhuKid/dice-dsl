@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import click
 from click.testing import CliRunner
 
+from dice_dsl.cli import roll_command
 from dice_dsl.main import LazyGroup, cli
 from dice_dsl.tables.cli import table_command
 
@@ -45,6 +46,17 @@ def test_dice_dsl_table_prints_a_seeded_roll(tmp_path):
     assert through_group.exit_code == 0
     assert len(through_group.stdout.splitlines()) == 1
     assert through_group.stdout == CliRunner().invoke(table_command, args).stdout
+
+
+def test_roll_and_dice_dsl_roll_print_the_same():
+    args = ["4d6dl1 + 2", "--seed", "7"]
+
+    short_name = CliRunner().invoke(roll_command, args)
+    through_group = CliRunner().invoke(cli, ["roll", *args])
+
+    assert short_name.exit_code == 0
+    assert short_name.stdout.startswith("4d6dl1: ")
+    assert through_group.stdout == short_name.stdout
 
 
 def test_help_lists_the_table_command():

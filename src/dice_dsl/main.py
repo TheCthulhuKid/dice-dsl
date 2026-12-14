@@ -23,7 +23,13 @@ class LazyGroup(Group):
         return getattr(module, command)
 
 
-@click.group(cls=LazyGroup, lazy_subcommands={"table": "dice_dsl.tables.cli:table_command"})
+LAZY_SUBCOMMANDS = {
+    "table": "dice_dsl.tables.cli:table_command",
+    "roll": "dice_dsl.cli:roll_command",
+}
+
+
+@click.group(cls=LazyGroup, lazy_subcommands=LAZY_SUBCOMMANDS)
 def cli() -> None:
     """Dice-rolling tools. Each command below has a --help of its own."""
 

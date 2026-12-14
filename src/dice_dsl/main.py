@@ -1,11 +1,32 @@
+import importlib
+from typing import Any
+
 import click
+from click import Command, Context, Group
 
-from dice_dsl.tables.cli import table_command
+
+class LazyGroup(Group):
+    """A group that imports a subcommand only when it is asked for."""
+
+    def __init__(self, *args: Any, lazy_subcommands: dict[str, str] | None = None, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.lazy_subcommands = lazy_subcommands or {}
+
+    def list_commands(self, ctx: Context) -> list[str]:
+        return sorted([*self.lazy_subcommands, *super().list_commands(ctx)])
+
+    def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+        if cmd_name not in self.lazy_subcommands:
+            return super().get_command(ctx, cmd_name)
+        module_path, _, command = self.lazy_subcommands[cmd_name].partition(":")
+        module = importlib.import_module(module_path)
+        return getattr(module, command)
 
 
-@click.group()
+@click.group(cls=LazyGroup, lazy_subcommands={"table": "dice_dsl.tables.cli:table_command"})
 def cli() -> None:
     """Dice-rolling tools. Each command below has a --help of its own."""
 
 
-cli.add_command(table_command)
+if __name__ == "__main__":
+    cli()

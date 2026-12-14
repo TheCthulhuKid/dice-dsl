@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dice-roll = "dice_dsl.main:cli"
+dice-dsl = "dice_dsl.main:cli"
 roll = "dice_dsl.cli:main"
 make-data = "dice_dsl.corpus.dataset:main"
 train = "dice_dsl.ask.train:main"

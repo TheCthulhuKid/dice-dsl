@@ -1,0 +1,16 @@
+table encounter
+  3 | a pack of {1d4+1} stray dogs
+  2 | {weather}, and the street is empty
+  2 | a watchman who wants {2d6} coins, or else {trouble}
+  1 | nothing moves
+end
+
+table weather
+  2 | rain
+  1 | fog that costs you {1d6} hours
+end
+
+table trouble
+  2 | a night in the cells
+  1 | a chase through the market in {weather}
+end

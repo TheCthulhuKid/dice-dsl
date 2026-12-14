@@ -42,14 +42,11 @@ def format_error(path: Path, source: str, error: TableSyntaxError) -> str:
 @click.option("--seed", type=int, help="A whole number that makes the same roll come up every time.")
 @click.pass_context
 def table_command(ctx: click.Context, file: Path, table: str, seed: int | None) -> None:
-    """Run the `roll-table` command and return its exit code.
+    """Roll on a random table from a table file.
 
-    roll-table [--seed N] FILE TABLE
-
-    0 is a roll, printed as one line. 1 is a file that cannot be read, or a table name that is not
-    in the file. 2 is a broken file: nothing is rolled, also when the mistake is in another table
-    than the one asked for. Every error goes to stderr. Reads the command line when `argv` is None.
-    Bad options exit with 2 through `argparse`.
+    Exit codes: 0 is a roll, printed as one line. 1 is a file that cannot be read, or a table
+    name that is not in the file. 2 is a broken file: nothing is rolled, also when the mistake
+    is in another table than the one asked for. Every error goes to stderr.
     """
     try:
         source = file.read_text(encoding="utf-8")

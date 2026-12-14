@@ -1,10 +1,11 @@
-import argparse
 import json
 import random
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TextIO
+
+import click
 
 from dice_dsl.corpus.describe import describe
 from dice_dsl.corpus.generate import random_roll
@@ -106,31 +107,33 @@ def write_pairs(pairs: Iterable[Pair], file: TextIO) -> None:
         file.write(json.dumps(asdict(pair)) + "\n")
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    arg_parser = argparse.ArgumentParser(prog="make-data")
-    arg_parser.add_argument(
-        "--seed", type=int, default=42, help="A seed to ensure reproducible data generation. Default is 42"
-    )
-    arg_parser.add_argument(
-        "--pairs", type=int, default=50_000, help="The number of pairs to generate. Default is 50k"
-    )
-    arg_parser.add_argument(
-        "--out",
-        type=Path,
-        default="data",
-        help="The path to the directory the data will be written to. Default is 'data'",
-    )
-    return arg_parser
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """make-data [--seed N] [--pairs N] [--out DIR]"""
-    arg_parser = _build_parser()
-    args = arg_parser.parse_args(argv)
-    rng = random.Random(args.seed)
-    pairs = make_pairs(rng, args.pairs)
-    training, validation = split_pairs(pairs, rng)
-    out: Path = args.out
+@click.command("make-data")
+@click.option(
+    "--seed",
+    type=int,
+    default=42,
+    show_default=True,
+    help="A seed to ensure reproducible data generation.",
+)
+@click.option(
+    "--pairs",
+    type=int,
+    default=50_000,
+    show_default=True,
+    help="The number of pairs to generate.",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=Path("data"),
+    show_default=True,
+    help="The path to the directory the data will be written to.",
+)
+def make_data_command(seed: int, pairs: int, out: Path) -> None:
+    """Generate training pairs and write them as train.jsonl and validation.jsonl."""
+    rng = random.Random(seed)
+    made_pairs = make_pairs(rng, pairs)
+    training, validation = split_pairs(made_pairs, rng)
     out.mkdir(parents=True, exist_ok=True)
     train_path = out / "train.jsonl"
     with open(train_path, "w") as training_data:
@@ -140,4 +143,3 @@ def main(argv: Sequence[str] | None = None) -> int:
         write_pairs(validation, validation_data)
     print(f"Training pairs: {len(training)}")
     print(f"Validation pairs: {len(validation)}")
-    return 0

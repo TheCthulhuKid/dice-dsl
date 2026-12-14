@@ -5,11 +5,13 @@ import subprocess
 import sys
 
 import pytest
+from click.testing import CliRunner
 
 from dice_dsl.corpus.dataset import (
     VALIDATION_SHARE,
     Pair,
     PairError,
+    make_data_command,
     make_pairs,
     read_pairs,
     split_pairs,
@@ -99,3 +101,11 @@ def test_a_line_that_is_not_a_pair_raises():
 
     with pytest.raises(PairError):
         read_pairs(file)
+
+
+def test_make_data_writes_the_two_files(tmp_path):
+    result = CliRunner().invoke(make_data_command, ["--pairs", "20", "--out", str(tmp_path)])
+
+    assert result.exit_code == 0
+    assert (tmp_path / "train.jsonl").read_text() != ""
+    assert (tmp_path / "validation.jsonl").exists()

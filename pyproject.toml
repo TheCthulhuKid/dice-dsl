@@ -14,10 +14,6 @@ dependencies = [
 [project.scripts]
 dice-dsl = "dice_dsl.main:cli"
 roll = "dice_dsl.cli:roll_command"
-make-data = "dice_dsl.corpus.dataset:main"
-train = "dice_dsl.ask.train:main"
-measure = "dice_dsl.ask.measure:main"
-roll-table = "dice_dsl.tables.cli:table_command"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]

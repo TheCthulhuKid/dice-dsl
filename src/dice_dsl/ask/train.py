@@ -1,9 +1,9 @@
-import argparse
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+import click
 lazy import torch
 lazy from torch import Tensor
 lazy from torch.nn.functional import cross_entropy
@@ -115,47 +115,40 @@ def _print_losses(step: int, training_loss: float, validation_loss: float) -> No
     print(f"step {step:5d}  training {training_loss:.4f}  validation {validation_loss:.4f}")
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    arg_parser = argparse.ArgumentParser(prog="train")
-    arg_parser.add_argument(
-        "--steps", type=int, default=3000, help="The number of steps to train. Default is 3000"
-    )
-    arg_parser.add_argument(
-        "--data",
-        type=Path,
-        default="data",
-        help="The path to the directory the data will be read from. Default is 'data'",
-    )
-    arg_parser.add_argument(
-        "--out",
-        type=Path,
-        default=DEFAULT_MODEL_PATH,
-        help=f"The path to the file the model will be written to. Default is '{DEFAULT_MODEL_PATH}'",
-    )
-    return arg_parser
-
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """train [--steps N] [--data DIR] [--out FILE]"""
-    parser = _build_parser()
-    args = parser.parse_args(argv)
-    training_path: Path = args.data / "train.jsonl"
+@click.command("train")
+@click.option("--steps", type=int, default=3000, show_default=True, help="The number of steps to train.")
+@click.option(
+    "--data",
+    type=click.Path(path_type=Path),
+    default=Path("data"),
+    show_default=True,
+    help="The path to the directory the data will be read from.",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_MODEL_PATH,
+    show_default=True,
+    help="The path to the file the model will be written to.",
+)
+def train_command(steps: int, data: Path, out: Path) -> None:
+    """Train the model on the generated pairs and save it."""
+    training_path: Path = data / "train.jsonl"
     with training_path.open() as file:
         training = read_pairs(file)
-    validation_path: Path = args.data / "validation.jsonl"
+    validation_path: Path = data / "validation.jsonl"
     with validation_path.open() as file:
         validation = read_pairs(file)
     device = pick_device()
 
     torch.manual_seed(SEED)
     model = DiceModel(ModelConfig()).to(device)
-    train_config = TrainConfig(steps=args.steps, batch_size=64, learning_rate=3e-4, log_every=100)
+    train_config = TrainConfig(steps=steps, batch_size=64, learning_rate=3e-4, log_every=100)
     generator = torch.Generator().manual_seed(SEED)
 
     train(model, training, validation, train_config, generator, log=_print_losses)
 
-    out = args.out.expanduser()
+    out = out.expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
     save_model(model, out)
     print(out)
-    return 0

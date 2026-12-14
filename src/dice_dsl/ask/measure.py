@@ -1,9 +1,10 @@
-import argparse
 import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+
+import click
 
 from dice_dsl.ask.train import DEFAULT_MODEL_PATH
 from dice_dsl.ask.translate import Translate, TranslationError, load_translate
@@ -74,53 +75,47 @@ def format_table(categories: Mapping[str, Tally], total: Tally) -> str:
     return "\n".join(rows)
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    arg_parser = argparse.ArgumentParser(
-        prog="measure",
-        description="Ask the model every request in a file, and print how many answers parse and match.",
-    )
-    arg_parser.add_argument(
-        "file",
-        type=Path,
-        help="The file of requests: held-out lines, or pairs when --pairs is given",
-    )
-    arg_parser.add_argument(
-        "--pairs",
-        action="store_true",
-        help="Read the file as generated pairs (text and notation), such as data/validation.jsonl",
-    )
-    arg_parser.add_argument(
-        "--model",
-        type=Path,
-        default=DEFAULT_MODEL_PATH,
-        help=f"The file of the trained model. Default is '{DEFAULT_MODEL_PATH}'",
-    )
-    return arg_parser
-
-
 def _pairs_to_lines(pairs: Iterable[Pair]) -> list[HeldOutLine]:
     return [
         HeldOutLine(request=pair.text, accepted=(pair.notation,), category="validation") for pair in pairs
     ]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """measure FILE [--pairs] [--model FILE]"""
-    arg_parser = _build_parser()
-    args = arg_parser.parse_args(argv)
-    with args.file.open() as file:
+@click.command("measure")
+@click.argument(
+    "file_path",
+    metavar="FILE",
+    type=click.Path(path_type=Path),
+    help="The file of requests: held-out lines, or pairs when --pairs is given",
+)
+@click.option(
+    "--pairs",
+    "as_pairs",
+    is_flag=True,
+    help="Read the file as generated pairs (text and notation), such as data/validation.jsonl",
+)
+@click.option(
+    "--model",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_MODEL_PATH,
+    show_default=True,
+    help="The file of the trained model.",
+)
+@click.pass_context
+def measure_command(ctx: click.Context, file_path: Path, as_pairs: bool, model: Path) -> None:
+    """Ask the model every request in a file, and print how many answers parse and match."""
+    with file_path.open() as file:
         try:
-            if args.pairs:
+            if as_pairs:
                 pairs = read_pairs(file)
                 lines = _pairs_to_lines(pairs)
             else:
                 lines = load_held_out(file)
         except (HeldOutError, PairError) as error:
-            advice = "try without --pairs" if args.pairs else "for a file of pairs, add --pairs"
-            print(f"{args.file}: {error} ({advice})", file=sys.stderr)
-            return 1
-    ask = load_translate(args.model)
+            advice = "try without --pairs" if as_pairs else "for a file of pairs, add --pairs"
+            print(f"{file_path}: {error} ({advice})", file=sys.stderr)
+            ctx.exit(1)
+    ask = load_translate(model)
 
     results = measure(lines, ask)
     print(format_table(by_category(results), tally(results)))
-    return 0

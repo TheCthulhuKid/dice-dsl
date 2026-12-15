@@ -7,6 +7,7 @@ from dice_dsl.tables.template import Part, like_dice, parse_template
 TABLE = "table"
 END = "end"
 SEPARATOR = "|"
+DEFAULT_WEIGHT = 1
 
 type Line = tuple[int, str]
 
@@ -76,7 +77,7 @@ def _entry(raw: str, line_no: int) -> Entry:
     before, sep, after = raw.partition(SEPARATOR)
     raw_pos = Position(line_no, _column(raw))
     if not sep:
-        return Entry(weight=1, parts=entry_parts(raw.strip(), raw_pos), pos=raw_pos)
+        return Entry(weight=DEFAULT_WEIGHT, parts=entry_parts(raw.strip(), raw_pos), pos=raw_pos)
     text_pos = Position(line_no, len(raw) - len(after.lstrip()) + 1)
     weight_text = before.strip()
     if not weight_text.isdecimal():

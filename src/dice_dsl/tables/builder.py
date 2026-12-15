@@ -1,10 +1,85 @@
-from collections.abc import Sequence
+import functools
+import sys
+from collections.abc import Callable, Sequence
 
-from dice_dsl.tables.errors import Position
-from dice_dsl.tables.parser import Entry, Table, check_entries, check_name, check_weight, entry_parts
+from dice_dsl.tables.errors import Position, TableSyntaxError
+from dice_dsl.tables.parser import (
+    DEFAULT_WEIGHT,
+    Entry,
+    Table,
+    check_entries,
+    check_name,
+    check_weight,
+    entry_parts,
+)
 from dice_dsl.tables.resolve import resolve
 
+type Prompt = Callable[[str], str]
 type Row = tuple[int, str]
+
+
+def _refuse(error: TableSyntaxError) -> None:
+    print(f"  {error.message}", file=sys.stderr)
+
+
+def _ask_until[T](prompt: Prompt, question: str, accept: Callable[[str], T]) -> T:
+    while True:
+        answer = prompt(question)
+        try:
+            return accept(answer)
+        except TableSyntaxError as error:
+            _refuse(error)
+
+
+def _check_fit(tables: Sequence[Table], draft: Table) -> None:
+    """Raise what `add_table` raises if `draft` does not fit in with `tables`."""
+    add_table(tables, draft)
+
+
+def _name(answer: str, tables: Sequence[Table]) -> str:
+    name = answer.strip()
+    pos = Position(1, 1)
+    check_name(name, pos)
+    _check_fit(tables, Table(name, ()))
+    return name
+
+
+def _weight(answer: str) -> int:
+    weight_str = answer.strip()
+    if not weight_str:
+        return DEFAULT_WEIGHT
+    pos = Position(1, 1)
+    try:
+        weight = int(weight_str)
+    except ValueError as error:
+        raise TableSyntaxError("A weight must be a number", pos) from error
+    check_weight(weight, pos)
+    return weight
+
+
+def ask_table(prompt: Prompt, tables: Sequence[Table]) -> Table:
+    """Ask for a table's name, then for entries and their weights until an empty entry, and return it.
+
+    `prompt` gets a question and returns the answer as typed. Every answer is checked at once, the
+    name and each entry also against `tables`, the tables the file already has. A refused answer is
+    reported on stderr and asked again, and what was accepted before is kept. An empty weight is 1.
+    Raises `TableSyntaxError` when the first entry is left empty, since a table needs an entry.
+    """
+    name = _ask_until(prompt, "Table name", functools.partial(_name, tables=tables))
+    rows = []
+    while True:
+        text = prompt("Entry (empty line to finish)")
+        if not text.strip():
+            break
+        trial_rows = [*rows, (DEFAULT_WEIGHT, text)]
+        try:
+            _check_fit(tables, build_table(name, trial_rows))
+        except TableSyntaxError as error:
+            _refuse(error)
+            continue
+        weight = _ask_until(prompt, f"Weight [{DEFAULT_WEIGHT}]", _weight)
+        rows.append((weight, text))
+    return build_table(name, rows)
 
 
 def build_table(name: str, rows: Sequence[Row]) -> Table:

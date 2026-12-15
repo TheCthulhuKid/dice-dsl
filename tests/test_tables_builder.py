@@ -1,7 +1,8 @@
 import pytest
+from fakes import ScriptedPrompt
 
 from dice_dsl.lang.ast import Dice
-from dice_dsl.tables.builder import add_table, build_table
+from dice_dsl.tables.builder import add_table, ask_table, build_table
 from dice_dsl.tables.errors import Position, TableSyntaxError
 from dice_dsl.tables.parser import Entry, Table
 from dice_dsl.tables.template import DicePart, Literal, TableRef
@@ -37,3 +38,26 @@ def test_added_table_may_refer_to_an_existing_one():
 def test_a_table_name_already_in_the_file_is_refused():
     with pytest.raises(TableSyntaxError):
         add_table([WEATHER], Table("weather", (Entry(1, (Literal("fog"),)),)))
+
+
+def test_scripted_answers_build_the_table():
+    prompt = ScriptedPrompt("rumour", "the toll doubles", "2", "{weather} is coming", "", "")
+
+    toll = Entry(2, (Literal("the toll doubles"),))
+    weather = Entry(1, (TableRef("weather"), Literal(" is coming")))
+    assert ask_table(prompt, [WEATHER]) == Table("rumour", (toll, weather))
+
+
+def test_a_refused_entry_is_asked_again(capsys):
+    prompt = ScriptedPrompt("rumour", "rain", "", "toll in {1d4 days", "fog", "", "")
+
+    table = ask_table(prompt, [])
+
+    assert table == Table("rumour", (Entry(1, (Literal("rain"),)), Entry(1, (Literal("fog"),))))
+    assert capsys.readouterr().err
+
+
+def test_a_name_the_file_already_has_is_asked_again():
+    prompt = ScriptedPrompt("weather", "rumour", "rain", "", "")
+
+    assert ask_table(prompt, [WEATHER]).name == "rumour"

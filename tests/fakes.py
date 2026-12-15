@@ -1,3 +1,13 @@
+class ScriptedPrompt:
+    """Answers each question with the next of the given answers, whatever the question is."""
+
+    def __init__(self, *answers: str) -> None:
+        self._answers = iter(answers)
+
+    def __call__(self, question: str) -> str:
+        return next(self._answers)
+
+
 class ScriptedRng:
     """Hands out the given dice in order and records each range it was asked for."""
 

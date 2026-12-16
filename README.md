@@ -150,8 +150,8 @@ uv run dice-dsl table examples/city.tbl encounter
 
 It takes the file, then the name of the table to roll on. `--seed` works as it does for `roll`, and goes
 after the file and the name. `dice-dsl table roll FILE TABLE` is the same command written out; `roll` can be
-left out because a first word that is not `roll` or `new` is taken as the file. A file that is itself
-called `roll` or `new` is written as `./roll` or `./new`.
+left out because a first word that is not `roll`, `new` or `list` is taken as the file. A file that is
+itself called by one of those words is written as `./roll`, `./new` or `./list`.
 
 ### Writing a table file
 
@@ -272,6 +272,21 @@ Added table loot (3 entries) to examples/city.tbl
 
 The exit codes are those of the prompts: a list that cannot be read, has no entries or has one that
 cannot be used is 1, and nothing is written.
+
+### Listing a file's tables
+
+`dice-dsl table list` prints the name of every table in a file with its number of entries, in the order
+the file has them:
+
+```console
+$ dice-dsl table list examples/city.tbl
+encounter (4 entries)
+weather (2 entries)
+trouble (2 entries)
+```
+
+A file with no tables prints nothing. The exit code is 0 for the list, 1 for a file that cannot be read
+and 2 for a broken file, which is reported as `dice-dsl table` reports it and lists nothing.
 
 ## Making training data
 

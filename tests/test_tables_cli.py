@@ -157,6 +157,25 @@ def test_refused_list_shows_the_entry_it_stopped_at(tmp_path):
     assert Path(path).read_text(encoding="utf-8") == CITY
 
 
+def test_list_prints_every_table_with_its_entry_count(tmp_path):
+    path = write_city(tmp_path)
+
+    result = CliRunner().invoke(table_group, ["list", path])
+
+    assert result.exit_code == 0
+    assert result.stdout.splitlines() == ["encounter (2 entries)", "weather (2 entries)", "find (2 entries)"]
+
+
+def test_list_of_a_broken_file_exits_with_2(tmp_path):
+    path = write_city(tmp_path, CITY.replace("{find}", "{fnid}"))
+
+    result = CliRunner().invoke(table_group, ["list", path])
+
+    assert result.exit_code == 2
+    assert result.stdout == ""
+    assert result.stderr != ""
+
+
 def test_error_shows_the_file_position_and_a_caret():
     source = "table street\n  2 | {1d6 +} dogs\nend\n"
     error = TableSyntaxError("Expected a number or '('", Position(line=2, column=13))

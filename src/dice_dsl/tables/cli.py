@@ -30,7 +30,7 @@ def prompt_at_terminal(question: str) -> str:
 
 @click.group("table", cls=RollByDefault)
 def table_group() -> None:
-    """Roll on a random table from a table file, or add a new table to one.
+    """Roll on a random table from a table file, add a new table to one, or list its tables.
 
     Without a command name this rolls: "dice-dsl table FILE TABLE" is the same as
     "dice-dsl table roll FILE TABLE".
@@ -97,7 +97,6 @@ def _exit_refused(ctx: Context, error: TableSyntaxError, entry: str | None = Non
 
 def _from_list(ctx: Context, name: str, list_file: Path, tables: Sequence[Table]) -> Table:
     rows = _read_rows(ctx, list_file)
-    # The name is checked on its own first, so an error after it is about a row or about having none.
     try:
         accepted_name(name, tables)
     except TableSyntaxError as error:
@@ -108,6 +107,12 @@ def _from_list(ctx: Context, name: str, list_file: Path, tables: Sequence[Table]
     except TableSyntaxError as error:
         _exit_refused(ctx, error, _refused_entry(rows, error))
     return table
+
+
+def _entry_count(table: Table) -> str:
+    """The table's number of entries with its word: `1 entry`, `2 entries`."""
+    count = len(table.entries)
+    return f"{count} {'entry' if count == 1 else 'entries'}"
 
 
 @table_group.command("new", short_help="Add a new table to a table file, from prompts or a list.")
@@ -149,8 +154,7 @@ def new_command(ctx: Context, file: Path, name: str | None, list_file: Path | No
     else:
         table = _ask(ctx, tables)
     _write(ctx, source, table, file)
-    count = len(table.entries)
-    print(f"Added table {table.name} ({count} {'entry' if count == 1 else 'entries'}) to {file}")
+    print(f"Added table {table.name} ({_entry_count(table)}) to {file}")
 
 
 def format_error(path: Path, source: str, error: TableSyntaxError) -> str:
@@ -170,12 +174,12 @@ def format_error(path: Path, source: str, error: TableSyntaxError) -> str:
     return "\n".join(lines)
 
 
-@click.command("table")
+@table_group.command("roll")
 @click.argument("file", type=click.Path(path_type=Path), help="The table file to read.")
 @click.argument("table", help="The name of the table in that file to roll on.")
 @click.option("--seed", type=int, help="A whole number that makes the same roll come up every time.")
 @click.pass_context
-def table_command(ctx: click.Context, file: Path, table: str, seed: int | None) -> None:
+def table_command(ctx: Context, file: Path, table: str, seed: int | None) -> None:
     """Roll on a random table from a table file.
 
     Exit codes: 0 is a roll, printed as one line. 1 is a file that cannot be read, or a table
@@ -194,4 +198,18 @@ def table_command(ctx: click.Context, file: Path, table: str, seed: int | None) 
     print(roll(lookup[table], lookup, rng))
 
 
-table_group.add_command(table_command, "roll")
+@table_group.command("list", short_help="Print the tables in a table file.")
+@click.argument("file", type=click.Path(path_type=Path), help="The table file to read.")
+@click.pass_context
+def list_command(ctx: Context, file: Path) -> None:
+    """Print every table in a table file, one per line, with its number of entries.
+
+    The tables come in the order they have in FILE. A FILE with no tables prints nothing.
+
+    Exit codes: 0 is the list. 1 is a file that cannot be read. 2 is a broken file: nothing
+    is listed, also when only one table has the mistake. Every error goes to stderr.
+    """
+    source = _read(ctx, file)
+    tables = _lookup(ctx, file, source)
+    for table in tables.values():
+        print(f"{table.name} ({_entry_count(table)})")

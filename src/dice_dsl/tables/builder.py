@@ -2,7 +2,7 @@ import functools
 import sys
 from collections.abc import Callable, Sequence
 
-from dice_dsl.tables.errors import Position, TableSyntaxError
+from dice_dsl.tables.errors import Position, TableSyntaxError, detail
 from dice_dsl.tables.parser import (
     DEFAULT_WEIGHT,
     Entry,
@@ -19,7 +19,8 @@ type Row = tuple[int, str]
 
 
 def _refuse(error: TableSyntaxError) -> None:
-    print(f"  {error.message}", file=sys.stderr)
+    lines = [error.message, detail(error)]
+    print("\n".join(f"  {line}" for line in lines if line is not None), file=sys.stderr)
 
 
 def _ask_until[T](prompt: Prompt, question: str, accept: Callable[[str], T]) -> T:

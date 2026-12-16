@@ -31,3 +31,15 @@ def to_text(tables: list[Table]) -> str:
     file had is not kept.
     """
     return "\n".join(_table(table) for table in tables)
+
+
+def append_table(source: str, table: Table) -> str:
+    """Return the source of a table file with the table's standard text added at its end.
+
+    One blank line separates the table from what was there, whether or not the source ends in a
+    newline. A source that is empty or only whitespace gives just the table's text.
+    """
+    text = to_text([table])
+    if not source.strip():
+        return text
+    return f"{source.rstrip('\n')}\n\n{text}"

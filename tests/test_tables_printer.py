@@ -1,6 +1,6 @@
 from dice_dsl.lang.ast import Dice
 from dice_dsl.tables.parser import Entry, Table, parse_tables
-from dice_dsl.tables.printer import to_text
+from dice_dsl.tables.printer import append_table, to_text
 from dice_dsl.tables.template import DicePart, Literal, TableRef
 
 RUMOUR = Table(
@@ -31,3 +31,9 @@ def test_printed_tables_parse_back_to_the_same_tables():
     fork = Table("fork", (Entry(1, (Literal("left | right"),)), Entry(3, (Literal("straight on"),))))
 
     assert parse_tables(to_text([RUMOUR, fork])) == [RUMOUR, fork]
+
+
+def test_appended_table_follows_a_file_without_a_final_newline():
+    source = "table fork\n  left\nend"
+
+    assert parse_tables(append_table(source, RUMOUR)) == [*parse_tables(source), RUMOUR]

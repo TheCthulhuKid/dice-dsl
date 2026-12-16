@@ -33,3 +33,15 @@ class CycleError(TableSyntaxError):
     def __init__(self, message: str, pos: Position, path: tuple[str, ...]) -> None:
         super().__init__(message, pos)
         self.path = path
+
+
+def detail(error: TableSyntaxError) -> str | None:
+    """Return the extra line an error has to offer, or None: the suggested name for an unknown table
+    reference, when there is one, and the ring of table names for a cycle.
+    """
+    match error:
+        case UnknownTableError(suggestion=str(suggestion)):
+            return f"Did you mean '{suggestion}'?"
+        case CycleError(path=path):
+            return " -> ".join(path)
+    return None

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from click.testing import CliRunner, Result
 
-from dice_dsl.tables.cli import format_error, table_command
+from dice_dsl.tables.cli import format_error, table_command, table_group
 from dice_dsl.tables.errors import Position, TableSyntaxError
 
 CITY = """\
@@ -31,6 +31,10 @@ def write_city(tmp_path: Path, source: str = CITY) -> str:
 
 def run(*args: str) -> Result:
     return CliRunner().invoke(table_command, args)
+
+
+def new(path: str, answers: str) -> Result:
+    return CliRunner().invoke(table_group, ["new", path], input=answers)
 
 
 def test_seeded_roll_prints_the_same_line_twice(tmp_path):
@@ -78,6 +82,43 @@ def test_table_name_not_in_the_file_exits_with_1(tmp_path):
     assert result.exit_code == 1
     assert result.stdout == ""
     assert result.stderr != ""
+
+
+def test_new_table_is_written_and_rolls(tmp_path):
+    path = write_city(tmp_path)
+
+    added = new(path, "rumour\n{weather} is coming\n2\nthe toll doubles\n\n\n")
+    rolled = run(path, "rumour")
+
+    assert added.exit_code == 0
+    assert rolled.exit_code == 0
+    assert len(rolled.stdout.splitlines()) == 1
+
+
+def test_broken_file_is_not_touched(tmp_path):
+    broken = CITY.replace("{find}", "{fnid}")
+    path = write_city(tmp_path, broken)
+
+    result = new(path, "rumour\nrain\n\n\n")
+
+    assert result.exit_code == 2
+    assert Path(path).read_text(encoding="utf-8") == broken
+
+
+def test_new_table_creates_a_missing_file(tmp_path):
+    path = str(tmp_path / "fresh.tbl")
+
+    added = new(path, "weather\nrain\n\n\n")
+
+    assert added.exit_code == 0
+    assert run(path, "weather").exit_code == 0
+
+
+def test_file_that_cannot_be_written_is_refused_before_asking(tmp_path):
+    result = new(str(tmp_path / "no-such-folder" / "city.tbl"), "weather\nrain\n\n\n")
+
+    assert result.exit_code == 1
+    assert result.stdout == ""
 
 
 def test_error_shows_the_file_position_and_a_caret():

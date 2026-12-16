@@ -37,7 +37,7 @@ Commands:
   make-data  Generate training pairs and write them as train.jsonl and...
   measure    Ask the model every request in a file, and print how many...
   roll       Roll dice written in dice notation, or with --ask in plain...
-  table      Roll on a random table from a table file.
+  table      Roll on a random table from a table file, or add a new table...
   train      Train the model on the generated pairs and save it.
 ```
 
@@ -148,7 +148,10 @@ a watchman who wants 6 coins, or else a chase through the market in rain
 uv run dice-dsl table examples/city.tbl encounter
 ```
 
-It takes the file, then the name of the table to roll on. `--seed` works as it does for `roll`.
+It takes the file, then the name of the table to roll on. `--seed` works as it does for `roll`, and goes
+after the file and the name. `dice-dsl table roll FILE TABLE` is the same command written out; `roll` can be
+left out because a first word that is not `roll` or `new` is taken as the file. A file that is itself
+called `roll` or `new` is written as `./roll` or `./new`.
 
 ### Writing a table file
 
@@ -202,6 +205,37 @@ Did you mean 'trouble'?
 
 Errors go to standard error. The exit code is 2 for a broken file or a bad option, and 1 for a file
 that cannot be read or a table name that is not in the file; that message lists the tables that are.
+
+### Adding a table at the prompts
+
+`dice-dsl table new` asks for a table's name, then for its entries and their weights, and adds the table
+to the end of the file. A file that does not exist yet is created.
+
+```console
+$ dice-dsl table new examples/city.tbl
+Table name: rumour
+Entry (empty line to finish): {wether} is coming, says everyone
+  Unknown table reference
+  Did you mean 'weather'?
+Entry (empty line to finish): {weather} is coming, says everyone
+Weight [1]: 2
+Entry (empty line to finish): the bridge toll doubles in {1d4} days
+Weight [1]:
+Entry (empty line to finish):
+Added table rumour (2 entries) to examples/city.tbl
+```
+
+- **Every answer is checked as it is typed**, by the rules a table file has: the name, the braces, the
+  dice, and the references to the tables already in the file. An answer that cannot be used is asked again,
+  and what was typed before is kept.
+- **An empty weight is 1.** An empty entry ends the asking.
+- **The rest of the file is left as it was written.** The new table is added in the standard spelling:
+  two spaces of indent, and every entry with its weight.
+- **Nothing is written** when no entry is given, when the asking is stopped with Ctrl-C, or when the file
+  is already broken. A broken file is reported as `dice-dsl table` reports it, before any question.
+
+The exit code is 0 for a table added, 1 for a file that cannot be read or written, no entry or Ctrl-C,
+and 2 for a broken file.
 
 ## Making training data
 
@@ -473,4 +507,6 @@ module that holds its logic, and is imported only when it is run.
 | `tables/template.py` | Splits an entry's text into plain text, dice and table references, and parses the dice. |
 | `tables/resolve.py` | Checks the whole file before any roll: names used twice, unknown references and cycles. |
 | `tables/roll.py` | Picks an entry by weight and fills in its dice and its references. |
-| `tables/cli.py` | The `table` command: reads the file and prints the roll or the error. |
+| `tables/printer.py` | Turns tables back into their standard spelling, and adds a table to a file's text. |
+| `tables/builder.py` | Builds a table from a name and rows, checks it against a file's tables, and asks for one at prompts. |
+| `tables/cli.py` | The `table` command: `roll` prints a roll or the error, `new` asks for a table and adds it to the file. |

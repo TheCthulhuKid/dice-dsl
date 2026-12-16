@@ -121,6 +121,42 @@ def test_file_that_cannot_be_written_is_refused_before_asking(tmp_path):
     assert result.stdout == ""
 
 
+def test_list_file_becomes_a_table_that_rolls(tmp_path):
+    path = write_city(tmp_path)
+    loot = tmp_path / "loot.txt"
+    loot.write_text("a purse\n3,a ring\n", encoding="utf-8")
+
+    added = CliRunner().invoke(table_group, ["new", path, "--name", "loot", "--from", str(loot)])
+    rolled = run(path, "loot")
+
+    assert added.exit_code == 0
+    assert rolled.exit_code == 0
+    assert len(rolled.stdout.splitlines()) == 1
+
+
+def test_from_without_name_is_a_usage_error(tmp_path):
+    path = write_city(tmp_path)
+    loot = tmp_path / "loot.txt"
+    loot.write_text("a purse\n", encoding="utf-8")
+
+    result = CliRunner().invoke(table_group, ["new", path, "--from", str(loot)], input="loot\nrain\n\n\n")
+
+    assert result.exit_code == 2
+    assert Path(path).read_text(encoding="utf-8") == CITY
+
+
+def test_refused_list_shows_the_entry_it_stopped_at(tmp_path):
+    path = write_city(tmp_path)
+    loot = tmp_path / "loot.txt"
+    loot.write_text("a purse\n\n0,a silver ring\n", encoding="utf-8")
+
+    result = CliRunner().invoke(table_group, ["new", path, "--name", "loot", "--from", str(loot)])
+
+    assert result.exit_code == 1
+    assert "a silver ring" in result.stderr
+    assert Path(path).read_text(encoding="utf-8") == CITY
+
+
 def test_error_shows_the_file_position_and_a_caret():
     source = "table street\n  2 | {1d6 +} dogs\nend\n"
     error = TableSyntaxError("Expected a number or '('", Position(line=2, column=13))

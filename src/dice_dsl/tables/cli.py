@@ -6,7 +6,7 @@ from pathlib import Path
 import click
 from click import Command, Context, Group
 
-from dice_dsl.tables.builder import add_table, ask_table
+from dice_dsl.tables.builder import Row, accepted_name, add_table, ask_table, build_table, rows_from_lines
 from dice_dsl.tables.errors import TableSyntaxError, detail
 from dice_dsl.tables.parser import Table, parse_tables
 from dice_dsl.tables.printer import append_table
@@ -71,25 +71,83 @@ def _write(ctx: Context, source: str, table: Table, file: Path) -> None:
         ctx.exit(1)
 
 
-@table_group.command("new", short_help="Ask for a new table and add it to a table file.")
-@click.argument("file", type=click.Path(path_type=Path), help="The table file to add the table to.")
-@click.pass_context
-def new_command(ctx: Context, file: Path) -> None:
-    """Ask for a new table's name, entries and weights, and add the table to a table file.
+def _read_rows(ctx: Context, list_file: Path) -> list[Row]:
+    try:
+        with list_file.open(encoding="utf-8") as lines:
+            return rows_from_lines(lines)
+    except OSError as error:
+        print(error, file=sys.stderr)
+        ctx.exit(1)
 
-    The table is added at the end of FILE, and a FILE that does not exist is created. An answer
-    that cannot be used is asked again. An empty entry ends the asking.
+
+def _refused_entry(rows: Sequence[Row], error: TableSyntaxError) -> str | None:
+    """Return the row the error is about, spelt as a list line, or None when there are no rows."""
+    if not rows:
+        return None
+    number = error.pos.line
+    weight, text = rows[number - 1]
+    return f"Entry {number}: {weight},{text}"
+
+
+def _exit_refused(ctx: Context, error: TableSyntaxError, entry: str | None = None) -> None:
+    lines = [error.message, entry, detail(error)]
+    print("\n".join(line for line in lines if line is not None), file=sys.stderr)
+    ctx.exit(1)
+
+
+def _from_list(ctx: Context, name: str, list_file: Path, tables: Sequence[Table]) -> Table:
+    rows = _read_rows(ctx, list_file)
+    # The name is checked on its own first, so an error after it is about a row or about having none.
+    try:
+        accepted_name(name, tables)
+    except TableSyntaxError as error:
+        _exit_refused(ctx, error)
+    try:
+        table = build_table(name, rows)
+        add_table(tables, table)
+    except TableSyntaxError as error:
+        _exit_refused(ctx, error, _refused_entry(rows, error))
+    return table
+
+
+@table_group.command("new", short_help="Add a new table to a table file, from prompts or a list.")
+@click.argument("file", type=click.Path(path_type=Path), help="The table file to add the table to.")
+@click.option("--name", help="The new table's name. Needs --from.")
+@click.option(
+    "--from",
+    "list_file",
+    type=click.Path(path_type=Path),
+    help="A text file with one entry per line, to use instead of asking. Needs --name.",
+)
+@click.pass_context
+def new_command(ctx: Context, file: Path, name: str | None, list_file: Path | None) -> None:
+    """Add a new table to a table file, from answers at prompts or from a list of entries.
+
+    Without options the name, the entries and the weights are asked for. An answer that cannot be
+    used is asked again, and an empty entry ends the asking.
+
+    With --name and --from nothing is asked: every line of the list is one entry, and blank lines
+    are skipped. A line that starts with a number and a comma, as in "3,a ring", has that number
+    as its weight. One line that cannot be used refuses the whole list.
+
+    The table is added at the end of FILE, and a FILE that does not exist is created.
 
     Exit codes: 0 is a table added. 1 is a file that cannot be read or written, no entry given,
-    or the asking stopped with Ctrl-C. 2 is a broken file: nothing is asked. Only a 0 changes FILE.
+    a list with a line that cannot be used, or the asking stopped with Ctrl-C. 2 is a broken FILE,
+    or one of --name and --from without the other: nothing is asked. Only a 0 changes FILE.
     """
+    if (name is None) != (list_file is None):
+        raise click.UsageError("--name and --from go together: give both or neither.")
     source = _read(ctx, file) if file.exists() else ""
     if not file.parent.is_dir():
         print(f"The folder {file.parent} does not exist, so {file} cannot be created.", file=sys.stderr)
         ctx.exit(1)
 
     tables = list(_lookup(ctx, file, source).values())
-    table = _ask(ctx, tables)
+    if list_file is not None:
+        table = _from_list(ctx, name, list_file, tables)
+    else:
+        table = _ask(ctx, tables)
     _write(ctx, source, table, file)
     count = len(table.entries)
     print(f"Added table {table.name} ({count} {'entry' if count == 1 else 'entries'}) to {file}")

@@ -2,7 +2,7 @@ import pytest
 from fakes import ScriptedPrompt
 
 from dice_dsl.lang.ast import Dice
-from dice_dsl.tables.builder import add_table, ask_table, build_table
+from dice_dsl.tables.builder import add_table, ask_table, build_table, rows_from_lines
 from dice_dsl.tables.errors import Position, TableSyntaxError
 from dice_dsl.tables.parser import Entry, Table
 from dice_dsl.tables.template import DicePart, Literal, TableRef
@@ -61,3 +61,14 @@ def test_a_name_the_file_already_has_is_asked_again():
     prompt = ScriptedPrompt("weather", "rumour", "rain", "", "")
 
     assert ask_table(prompt, [WEATHER]).name == "rumour"
+
+
+def test_one_entry_per_line_becomes_a_table():
+    lines = ["a purse\n", "\n", "3,a ring\n", "a map, torn in half\n", "2,rats, {1d6} of them\n"]
+
+    assert rows_from_lines(lines) == [
+        (1, "a purse"),
+        (3, "a ring"),
+        (1, "a map, torn in half"),
+        (2, "rats, {1d6} of them"),
+    ]

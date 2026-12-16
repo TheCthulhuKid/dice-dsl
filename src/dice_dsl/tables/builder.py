@@ -1,6 +1,6 @@
 import functools
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 from dice_dsl.tables.errors import Position, TableSyntaxError, detail
 from dice_dsl.tables.parser import (
@@ -37,7 +37,11 @@ def _check_fit(tables: Sequence[Table], draft: Table) -> None:
     add_table(tables, draft)
 
 
-def _name(answer: str, tables: Sequence[Table]) -> str:
+def accepted_name(answer: str, tables: Sequence[Table]) -> str:
+    """Return the name without the spaces around it, if a new table among `tables` may have it.
+
+    Raises `TableSyntaxError` for a name a table file could not hold or one of the tables has.
+    """
     name = answer.strip()
     pos = Position(1, 1)
     check_name(name, pos)
@@ -58,6 +62,28 @@ def _weight(answer: str) -> int:
     return weight
 
 
+def rows_from_lines(lines: Iterable[str]) -> list[Row]:
+    """Return one row per line that is not blank, for `build_table` to check.
+
+    A line is `weight,text` when digits stand before its first comma, and otherwise it is all text
+    at the default weight, so a comma inside an entry is kept. Nothing is refused here: a weight of
+    0 or an empty text is a row like any other.
+    """
+    rows = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        before, sep, after = stripped.partition(",")
+        weight_text = before.strip()
+        if sep and weight_text.isdecimal():
+            rows.append((int(weight_text), after.strip()))
+        else:
+            rows.append((DEFAULT_WEIGHT, stripped))
+
+    return rows
+
+
 def ask_table(prompt: Prompt, tables: Sequence[Table]) -> Table:
     """Ask for a table's name, then for entries and their weights until an empty entry, and return it.
 
@@ -66,7 +92,7 @@ def ask_table(prompt: Prompt, tables: Sequence[Table]) -> Table:
     reported on stderr and asked again, and what was accepted before is kept. An empty weight is 1.
     Raises `TableSyntaxError` when the first entry is left empty, since a table needs an entry.
     """
-    name = _ask_until(prompt, "Table name", functools.partial(_name, tables=tables))
+    name = _ask_until(prompt, "Table name", functools.partial(accepted_name, tables=tables))
     rows = []
     while True:
         text = prompt("Entry (empty line to finish)")

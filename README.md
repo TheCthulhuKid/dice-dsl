@@ -237,6 +237,42 @@ Added table rumour (2 entries) to examples/city.tbl
 The exit code is 0 for a table added, 1 for a file that cannot be read or written, no entry or Ctrl-C,
 and 2 for a broken file.
 
+### Adding a table from a list
+
+For a list of entries that already exists, `--name` and `--from` take the place of the prompts. The list
+is a plain text file with one entry per line:
+
+```text
+a purse with {2d6} coins
+3,a ring
+a map, torn in half
+```
+
+```console
+$ dice-dsl table new examples/city.tbl --name loot --from loot.txt
+Added table loot (3 entries) to examples/city.tbl
+```
+
+- **A line that starts with a number and a comma has that number as its weight:** `3,a ring`. Every
+  other line is all text with the weight 1, so a comma inside an entry is kept.
+- **An entry that itself starts with a number and a comma** needs its weight written out:
+  `1,1, 2 or 3 goblins`.
+- **Blank lines are skipped.**
+- **The entries are checked as at the prompts**, and one that cannot be used refuses the whole list. It
+  is shown with its number, counted without the blank lines:
+
+  ```console
+  $ dice-dsl table new examples/city.tbl --name loot --from loot.txt
+  Unknown table reference
+  Entry 3: 1,{wether} gear
+  Did you mean 'weather'?
+  ```
+
+- **`--name` and `--from` go together.** One without the other is refused with exit code 2.
+
+The exit codes are those of the prompts: a list that cannot be read, has no entries or has one that
+cannot be used is 1, and nothing is written.
+
 ## Making training data
 
 `dice-dsl make-data` writes pairs of an English sentence and the notation it means, for training a

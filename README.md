@@ -288,6 +288,13 @@ trouble (2 entries)
 A file with no tables prints nothing. The exit code is 0 for the list, 1 for a file that cannot be read
 and 2 for a broken file, which is reported as `dice-dsl table` reports it and lists nothing.
 
+### Why tables are text files
+
+Tables are kept in plain text files and nowhere else: a file can be read, written by hand, compared and
+kept in git, and the commands above check it before anything is rolled or added. A database is a
+possible later addition, for searching across many tables or changing one entry in place. If it comes,
+the table files stay the source and the database is filled from them.
+
 ## Making training data
 
 `dice-dsl make-data` writes pairs of an English sentence and the notation it means, for training a

@@ -24,7 +24,7 @@ class LazyGroup(Group):
 
 
 LAZY_SUBCOMMANDS = {
-    "table": "dice_dsl.tables.cli:table_command",
+    "table": "dice_dsl.tables.cli:table_group",
     "roll": "dice_dsl.cli:roll_command",
     "make-data": "dice_dsl.corpus.dataset:make_data_command",
     "train": "dice_dsl.ask.train:train_command",
